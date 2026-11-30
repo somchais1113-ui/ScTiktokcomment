@@ -37,7 +37,16 @@
     "unique export names",
     "HTML IDs unique",
     "PWA script cache",
-    "core scripts unchanged"
+    "core scripts unchanged",
+    "knowledge match: ทำไมตั้งค่า 300 DPI แล้วภาพยังแตก?",
+    "knowledge match: RGB กับ CMYK ต่างกันยังไง",
+    "knowledge match: ทำไมต้องเผื่อตัดตก",
+    "knowledge match: Rich Black ใช้ CMYK ยังไง",
+    "knowledge match: RGB กับ DPI",
+    "knowledge match: อาหารแมว",
+    "diagram bounds: portrait",
+    "diagram bounds: wide",
+    "diagram bounds: square"
   ],
   "syntax_checked": [
     "visual-studio.js",

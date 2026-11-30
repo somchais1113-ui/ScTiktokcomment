@@ -30,7 +30,7 @@ function grid(x,y,cell){let s='';for(let i=0;i<12;i++)for(let j=0;j<12;j++){cons
 function card(x,y,w,h){return r(x,y,w,h,P.panel,P.line,1,14)}
 function flow(labels,details){let s='';for(let i=0;i<3;i++){const x=18+i*268;s+=card(x,100,228,260)+circle(x+114,145,24,i===1?P.orange:P.navy)+t(x+114,154,String(i+1).padStart(2,'0'),22,'#FFFFFF',700)+t(x+114,224,labels[i],25)+t(x+114,274,details[i][0],21,P.muted,500)+t(x+114,306,details[i][1],21,P.muted,500);if(i<2)s+=arrow(x+232,230,x+263,230)}return s}
 function diagram(kind){let s='';switch(kind){
-case 'pixel':return card(20,25,344,410)+card(386,25,394,410)+t(192,65,'4 in',32)+grid(132,116,10)+t(192,305,'300 PPI',42,P.navy,800)+t(192,351,'1,200 px',24,P.muted)+t(583,65,'12 in',32)+grid(403,82,30)+t(583,420,'100 PPI',33,P.orange,800); // large grid extends to 442; move label below via revised grid placement
+case 'pixel':return pixelDiagram();
 case 'ppi':return card(20,50,760,355)+t(400,102,'1,200 pixels',46,P.navy,800)+l(65,125,735,125,P.line,2)+t(205,205,'÷ 4 inches',32)+t(595,205,'÷ 12 inches',32)+l(400,155,400,345,P.line,2)+t(205,296,'300',84,P.navy,800)+t(595,296,'100',84,P.orange,800)+t(205,336,'PPI',28)+t(595,336,'PPI',28);
 case 'check':return flow(['Pixels','Print size','Effective PPI'],[['ต้นฉบับ','มีกี่พิกเซล'],['จะพิมพ์','ขนาดเท่าไร'],['เทียบกับ','สเปกงานจริง']]);
 case 'systems':{
@@ -47,14 +47,14 @@ default:throw Error('Unknown diagram');
 }}
 // Visual comparison uses the exact same 12×12 schematic grid, drawn at 1:3 physical scale.
 function pixelDiagram(){return card(12,20,294,420)+card(324,20,464,420)+t(159,66,'4 in',30)+grid(111,147,8)+t(159,310,'300 PPI',34,P.navy,800)+t(159,353,'1,200 px',24,P.muted)+t(556,66,'12 in',30)+grid(412,85,24)+t(556,416,'100 PPI',32,P.orange,800)}
-function makeSVG(topic,index,ratio,brand=true){const topicData=topics[topic],size=sizes[ratio],page=topicData?.pages[index];if(!size||!page)throw Error('Unknown visual selection');const [w,h]=size,scale=Math.min((w-120)/800,(h-400)/460),dw=800*scale,dh=460*scale,dy=(h-dh)/2+18,dx=(w-dw)/2,headline=ratio==='wide'?62:52;
+function makeSVG(topic,index,ratio,brand=true){const topicData=topics[topic],size=sizes[ratio],page=topicData?.pages[index];if(!size||!page)throw Error('Unknown visual selection');const [w,h]=size,top=ratio==='portrait'?400:315,bottom=h-175,scale=Math.min((w-120)/800,(bottom-top)/460),dw=800*scale,dh=460*scale,dy=top+(bottom-top-dh)/2,dx=(w-dw)/2,headline=ratio==='wide'?62:52;
 let svg=r(0,0,w,h,P.paper)+r(0,0,w,12,P.navy)+r(60,65,66,8,P.orange)+t(60,116,topicData.label,26,P.navy,800,'start')+t(w-60,116,String(index+1).padStart(2,'0')+' / 03',23,P.muted,600,'end');
 page.title.forEach((line,i)=>{svg+=t(w/2,ratio==='portrait'?240+i*64:205+i*64,line,headline,P.navy,800)});svg+=t(w/2,ratio==='portrait'?305:265,page.sub,29,P.muted,500);
 svg+='<g transform="translate('+dx+' '+dy+') scale('+scale+')">'+(page.diagram==='pixel'?pixelDiagram():diagram(page.diagram))+'</g>';
 page.foot.forEach((line,i)=>{svg+=t(w/2,h-112+i*36,line,ratio==='wide'?31:27,P.navy,600)});
 svg+=l(60,h-72,w-60,h-72,P.line,2);if(brand)svg+=t(60,h-34,'SCWORK / PRINT KNOWLEDGE',22,P.navy,800,'start');svg+=t(w-60,h-34,'TECHNICAL VISUAL',20,P.muted,600,'end');
 return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" font-family="Arial, Noto Sans Thai, Thonburi, Tahoma, sans-serif" role="img"><title>'+esc(page.title.join(' '))+'</title>'+svg+'</svg>'}
-function matchTopic(q){const matches=Object.keys(topics).filter(k=>topics[k].match.test(String(q||'')));return matches.length===1?matches[0]:null}
+function matchTopic(q){const query=String(q||'').trim(),matches=Object.keys(topics).filter(k=>topics[k].match.test(query));if(matches.length!==1)return null;const k=matches[0];if(k==='color'&&/rich.?black|k100|ดำสี่สี|หมึกดำ|สีดำ|pantone|แพนโทน|over.?print|halftone|ฮาล์ฟโทน|icc|profile|โปรไฟล์/i.test(query))return null;const engine=global.SCContextual?.engine;if(engine){try{const r=engine.generate(query,{length:'long',tone:'hook',variant:0});if(r.status!=='grounded_draft'||r.sources?.length!==1||r.sources[0].id!==topics[k].source)return null}catch{return null}}return k}
 function name(topic,i,ratio,ext){return 'SCWORK_'+topic+'_'+String(i+1).padStart(2,'0')+'_'+ratio+'.'+ext}
 global.SCVisual=Object.freeze({makeSVG,matchTopic,sizes,topics,name});
 if(!global.document)return;
