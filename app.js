@@ -134,7 +134,7 @@ $('projectFile').onchange=async()=>{let f=$('projectFile').files[0];if(!f)return
 const presetKey='sccomment-v2-presets';function getPresets(){try{return JSON.parse(localStorage.getItem(presetKey)||'[]')}catch{return []}}function presetUI(){let s=$('presetList'),v=s.value;s.replaceChildren(new Option('—',''));for(let p of getPresets())s.add(new Option(p.name,p.name));s.value=v}
 $('savePreset').onclick=()=>{let name=prompt('ชื่อ Brand Preset','SCWork Q&A');if(!name?.trim())return;try{let all=getPresets().filter(p=>p.name!==name.trim());all.push({name:name.trim(),w:state.w,h:state.h,bg:clone(state.bg),logos:clone(logos()),spacing:state.spacing});localStorage.setItem(presetKey,JSON.stringify(all));presetUI();$('presetList').value=name.trim();status('บันทึก Brand Preset แล้ว')}catch(e){status('พื้นที่เก็บข้อมูลเบราว์เซอร์ไม่พอ — ใช้ Save project แทน',true)}};
 $('loadPreset').onclick=()=>{let p=getPresets().find(x=>x.name===$('presetList').value);if(!p)return;remember();let sx=p.w/state.w,sy=p.h/state.h,k=Math.min(sx,sy);state.objects=state.objects.filter(o=>o.kind!=='logo');for(let o of state.objects){o.x*=sx;o.y*=sy;o.w*=k;o.h*=k}state.w=p.w;state.h=p.h;state.bg=clone(p.bg);state.spacing=p.spacing;for(let l of clone(p.logos)){l.id=uid();if(l.scope==='one')l.target=comments()[0]?.id||'';state.objects.push(l)}anchoredLogos();selected=state.objects.at(-1)?.id||null;selectMode('multi');status('ใช้ Brand Preset แล้ว')};$('removePreset').onclick=()=>{try{localStorage.setItem(presetKey,JSON.stringify(getPresets().filter(x=>x.name!==$('presetList').value)));presetUI()}catch(e){status('ลบ Preset ไม่สำเร็จ',true)}};
-$('newProject').onclick=()=>{if(!confirm('เริ่มโปรเจกต์ใหม่จาก Default Template? บันทึกงานเดิมก่อนหากต้องการเก็บไว้'))return;applyTemplate(getDefaultTemplate(),false)};
+$('newProject').onclick=()=>{if(!confirm('เริ่มโปรเจกต์ใหม่จาก Default Template? คำถามและ Artwork ปัจจุบันจะถูกแทนที่ (Undo ได้) บันทึกงานเดิมก่อนหากต้องการเก็บไว้'))return;applyTemplate(getDefaultTemplate(),false)};
 function cardCanvas(o,scale){let m=metrics(o);if(640*scale*m.H*scale>32e6)throw Error('คอมเมนต์ยาวเกินสำหรับความละเอียดนี้');let c=document.createElement('canvas');c.width=640*scale;c.height=Math.ceil(m.H*scale);let ctx=c.getContext('2d');ctx.scale(scale,scale);card(ctx,o);drawLogoOnCard(ctx,o,640,m.H,o.id);return c}
 function compCanvas(scale,kind){if(state.w*state.h*scale*scale>32e6||Math.max(state.w,state.h)*scale>8192)throw Error('ความละเอียดสูงเกินไป กรุณาลด Export scale');let c=document.createElement('canvas');c.width=state.w*scale;c.height=state.h*scale;let ctx=c.getContext('2d');ctx.scale(scale,scale);drawComposition(ctx,{transparent:kind==='transparent',jpg:kind==='jpg'});return c}
 function blobOf(c,type='image/png'){return new Promise((r,j)=>{let done=false;const finish=(b,error)=>{if(done)return;done=true;clearTimeout(timer);if(c!==C){c.width=1;c.height=1}if(b)r(b);else j(error||Error('Export ไม่สำเร็จ'))};const timer=setTimeout(()=>finish(null,Error('Export ใช้เวลานานเกินไป กรุณาลองใหม่')),20000);try{c.toBlob(b=>finish(b),type,.94)}catch(e){finish(null,e)}})}
@@ -225,7 +225,7 @@ let lastStageSize='';if(typeof ResizeObserver==='function'){new ResizeObserver((
  previewTab.addEventListener('click',()=>showView('preview'));editTab.addEventListener('click',()=>showView('edit'));inlinePreview.addEventListener('click',()=>showView('preview'));topPreview.addEventListener('click',()=>showView('preview'));
  $('captionKeyboardDone').addEventListener('click',()=>{const el=document.activeElement;if(isText(el))el.blur();viewport()});
  window.addEventListener('resize',viewport,{passive:true});window.visualViewport?.addEventListener('resize',viewport,{passive:true});window.visualViewport?.addEventListener('scroll',viewport,{passive:true});window.addEventListener('pageshow',()=>{viewport();repaintPreview()},{passive:true});if(mq.addEventListener)mq.addEventListener('change',viewport);else mq.addListener(viewport);if(phone.addEventListener)phone.addEventListener('change',viewport);else phone.addListener(viewport);
- document.addEventListener('focusin',e=>{if(isText(e.target)){viewport(true);clearTimeout(focusTimer);focusTimer=setTimeout(()=>revealFocused(e.target),150)}});document.addEventListener('focusout',()=>viewport());
+ document.addEventListener('focusin',e=>{if(isText(e.target)){viewport(true);clearTimeout(focusTimer);focusTimer=setTimeout(()=>revealFocused(e.target),150)}});document.addEventListener('focusout',()=>viewport());document.addEventListener('sccomment:reset-view',()=>{if(!isPhone)return;viewport();if(view==='preview')repaintPreview()});
  handle.addEventListener('pointerdown',e=>{if(!mq.matches||isPhone||e.button!==0)return;e.preventDefault();gesture={id:e.pointerId,y:e.clientY,start:center.getBoundingClientRect().height,base:Math.max(1,workspace.clientHeight)};handle.setPointerCapture(e.pointerId)});
  handle.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId){apply((gesture.start+e.clientY-gesture.y)/gesture.base*100);e.preventDefault()}});
  for(const t of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(t,e=>{if(gesture?.id===e.pointerId){gesture=null;save()}});
@@ -233,6 +233,25 @@ let lastStageSize='';if(typeof ResizeObserver==='function'){new ResizeObserver((
  handle.addEventListener('dblclick',()=>{if(!isPhone){apply(55);save()}});
 })();
 
+
+
+// V2.4.2: safe header reset; never clear storage or reload the app.
+(function resetMenu(){
+ const dialog=$('resetDialog');
+ $('resetApp').addEventListener('click',()=>{if(!dialog.open)dialog.showModal()});
+ $('resetCancel').addEventListener('click',()=>dialog.close());
+ $('resetView').addEventListener('click',()=>{dialog.close();zoom=0;stage.scrollTop=0;stage.scrollLeft=0;$('toolsPane').scrollTop=0;sync();fitCanvas();document.dispatchEvent(new Event('sccomment:reset-view'));status('คืนมุมมอง Fit แล้ว — Artwork ไม่เปลี่ยน')});
+ $('resetProject').addEventListener('click',()=>{dialog.close();$('newProject').click()});
+})();
+// Compact phone accordion: keep both controls in one row; expose full-width contents.
+(function compactProjectControls(){
+ const panels=[$('layersPanel'),$('projectPresetsPanel')],buttons=[$('phoneLayersToggle'),$('phonePresetsToggle')];
+ function update(){for(let i=0;i<2;i++)buttons[i].setAttribute('aria-expanded',String(panels[i].open))}
+ function toggle(i){if(!phoneDevice())return;const next=!panels[i].open;panels[1-i].open=false;panels[i].open=next;update()}
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>toggle(i)));
+ panels.forEach((p,i)=>p.addEventListener('toggle',()=>{if(phoneDevice()&&p.open&&panels[1-i].open)panels[1-i].open=false;update()}));
+ update();
+})();
 
 (function appearance(){const b=$('uiTheme'),root=document.documentElement,key='sccomment.ui.theme.v1';const sun='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>',moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.7 14.4A9 9 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1z"/></svg>';function set(d,save){root.dataset.ui=d?'dark':'light';b.innerHTML=d?sun:moon;b.setAttribute('aria-pressed',String(d));b.title=d?'Light mode':'Dark mode';b.setAttribute('aria-label',b.title);document.querySelector('meta[name=theme-color]').content=d?'#15181d':'#ffffff';if(save)try{localStorage.setItem(key,root.dataset.ui)}catch{}}set(root.dataset.ui==='dark',false);b.onclick=()=>set(root.dataset.ui!=='dark',true)})();
 
