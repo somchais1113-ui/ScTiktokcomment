@@ -1,0 +1,23 @@
+{
+  "version": "2.4.1",
+  "checks": [
+    "bounded shell and inner edit scroll",
+    "separate button colors",
+    "non-color active marker",
+    "no keyboard-driven view changes",
+    "phone starts Edit",
+    "keyboard fits visible area",
+    "focused input inner scroll",
+    "preview independent of stale keyboard",
+    "restore full height without changing tab",
+    "return Edit",
+    "repeat navigation",
+    "tablet layout preserved"
+  ],
+  "syntax_checked": [
+    "app.js",
+    "sw.js"
+  ],
+  "browser_visual_tested": false,
+  "physical_iphone_tested": false
+}
