@@ -1,0 +1,19 @@
+/* Local reference library. No third-party image downloads or uploads. */
+(function(){
+'use strict';const $=id=>document.getElementById(id),dlg=$('visualLibraryDialog'),visual=$('visualDialog');if(!dlg)return;
+let dbPromise=null,selected=null,url='',generation=0,busy=false;
+function db(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('scwork-visual-reference-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('assets',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Database blocked'))}).catch(e=>{dbPromise=null;throw e});return dbPromise}
+async function op(mode,fn){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('assets',mode),q=fn(tx.objectStore('assets'));tx.oncomplete=()=>resolve(q.result);tx.onerror=()=>reject(tx.error||q.error);tx.onabort=()=>reject(tx.error||Error('Transaction aborted'))})}
+const status=t=>$('referenceStatus').textContent=t;
+function clear(){if(url)URL.revokeObjectURL(url);url='';selected=null;$('referencePreview').removeAttribute('src');$('referenceDetail').hidden=true}
+function show(row){clear();selected=row;url=URL.createObjectURL(row.blob);$('referencePreview').src=url;$('referenceMeta').textContent=row.name+' · '+row.source+' · '+row.filename;$('referenceDetail').hidden=false}
+async function list(){const token=++generation;clear();const root=$('referenceList');root.replaceChildren();try{const rows=await op('readonly',s=>s.getAll());if(token!==generation||!dlg.open)return;const filtered=rows.filter(r=>r.category===$('referenceCategory').value).sort((a,b)=>b.created-a.created);for(const r of filtered){const button=document.createElement('button');button.type='button';button.className='full';button.style.margin='3px 0';button.textContent=r.name;button.onclick=()=>show(r);root.append(button)}status(filtered.length+' references · local storage')}catch(e){if(token===generation)status('เปิดคลังไม่ได้: '+e.message)}}
+function setBusy(v){busy=v;$('referenceSave').disabled=v;$('referenceDelete').disabled=v}
+$('visualLibraryOpen').onclick=()=>{if(!dlg.open){dlg.showModal();list()}};
+$('referenceClose').onclick=()=>dlg.close();dlg.addEventListener('close',()=>{generation++;clear()});
+$('referenceCategory').onchange=list;
+$('referenceSave').onclick=async()=>{if(busy)return;const file=$('referenceFile').files[0],name=$('referenceName').value.trim(),source=$('referenceSource').value.trim(),category=$('referenceCategory').value;if(!file||!name||!source){status('กรอกชื่อ แหล่งที่มา และเลือกภาพ');return}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024){status('รองรับ JPEG / PNG / WebP ไม่เกิน 12 MB');return}
+setBusy(true);let u;try{u=URL.createObjectURL(file);await new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>reject(Error('Image timeout')),10000);im.onload=()=>{clearTimeout(timer);im.naturalWidth>0?resolve():reject(Error('Invalid image'))};im.onerror=()=>{clearTimeout(timer);reject(Error('Invalid image'))};im.src=u});const id=globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);await op('readwrite',s=>s.put({id,category,name,source,filename:file.name,blob:file,created:Date.now()}));$('referenceFile').value='';$('referenceName').value='';$('referenceSource').value='';if(dlg.open)await list()}catch(e){status('บันทึกไม่ได้: '+e.message)}finally{if(u)URL.revokeObjectURL(u);setBusy(false)}};
+$('referenceDownload').onclick=()=>{if(selected)download(selected.blob,selected.filename)};
+$('referenceDelete').onclick=async()=>{if(!selected||busy||!confirm('ลบภาพอ้างอิงนี้จากเครื่อง?'))return;const id=selected.id;setBusy(true);try{await op('readwrite',s=>s.delete(id));if(dlg.open)await list()}catch(e){status('ลบไม่ได้: '+e.message)}finally{setBusy(false)}};
+})();
