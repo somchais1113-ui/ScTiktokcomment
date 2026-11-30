@@ -1,3 +1,9 @@
+# V2.3.1 — Adaptive Facebook Writing & Phone Editing Stability
+
+- Facebook-only approved Writing DNA profile: hook, structure, paragraph spacing, CTA. Suggests hook and spacing from approved local examples, then requires explicit approval; reorders reviewed single-topic narrative passages without reusing example prose or adding facts. Existing Facebook output remains default until enabled. Multi-topic/unreviewed results keep existing safeguards.
+- Phone question field uses a placeholder rather than editable starter text; existing text is selected on initial focus for easier replacement. Coalesce live layer/transform updates; retain undo and output resolution. Freeze preview height during keyboard resize when room permits, restore saved split, classify phone by physical screen size rather than viewport height. No desktop layout change.
+- TikTok engine/controller unchanged. 15 baseline checks, isolated adaptive/guard/isolation cases and JS syntax checks passed. Real Safari/iPhone tests pending. PWA cache v2310.
+
 # V2.3.0 — Multi-Platform Content Studio
 
 - TikTok controller and Narrative runtime remain byte-for-byte unchanged. New isolated Facebook, Instagram and X panels share reviewed Knowledge Library, not TikTok presets or feedback.
