@@ -1,3 +1,9 @@
+# V2.5.0 — Visual Studio (pilot)
+
+- New independent Visual Studio dialog: three curated visual packs based on existing Knowledge Library KL-05-006, KL-02-001 and KL-05-001. Each pack has three separate technical SVG diagrams and selectable portrait 1080×1920, wide 1920×1080 or square 1080×1080 output. Optional SCWORK text signature, not a master-logo reproduction. No external image or AI API.
+- Auto-select only on a single clear topic match from the active comment; ambiguous/unknown topics require manual pack selection. PNG/SVG single and ZIP of 3 independent PNGs; native share if supported. Color illustration is not an ICC proof. No fabricated software screenshot. SVG text depends on local fonts; inspect PNG before use.
+- Desktop Visual entry in header, phone entry inside Edit tools to preserve the approved header and bottom navigation. Core app.js, caption and knowledge sources unchanged. PWA cache v2500. SVG structure/size and matching checks passed; browser rendering, PNG/ZIP/share and actual iPhone validation pending.
+
 # V2.4.2 — Safe Reset & Compact Phone Controls
 
 - Reset button next to appearance toggle. Reset View returns Fit zoom and scroll positions without replacing artwork, preferences, templates or training data. Reset Project uses existing confirmation and Undo-supported default template path; no browser reload or storage clearing.
