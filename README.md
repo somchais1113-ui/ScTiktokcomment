@@ -1,3 +1,9 @@
+# V2.5.2 — Video Overlay Studio
+
+- Default Visual Studio layout: transparent 1080×1920 video overlay. Locked 422 px header (22%), fixed logo slot with preserveAspectRatio meet, editable dark-blue bold white-outline headline. Bottom height 25–45% (35% default); video cutout is actual SVG transparency and exported PNG alpha, not the preview checkerboard. Same header shared across 3 frames. Original full visual mode still supports all 3 ratios.
+- Q&A and Go!! logo assets from repository; Master Logo import accepts original PNG/JPEG/WebP, local storage best effort. Master original is not bundled. No invented logo. Actual video is composed in editing software, not imported in this version.
+- Source-level geometry, legacy templates and syntax tested; real PNG alpha, Thai font, and iPhone visual QA pending. Cache v2520.
+
 # V2.5.1 — Expanded Technical Visuals & Local Reference Library
 
 - Six new visual packs: Rich Black, Pantone C/U, AM Halftone / LPI, Overprint / Knockout, Misregistration and Fold Cracking. Total 9 topics × 3 diagrams × 3 aspect ratios = 81 SVG variants. The first four existing knowledge-backed additions retain source IDs; Halftone and Fold Cracking use separate technical references VIS-REF-01 (Adobe InDesign halftone frequency) and VIS-REF-02 (Holmen/Iggesund creasing and folding). No modification to caption knowledge runtime. All colors and print defect diagrams are schematic.
