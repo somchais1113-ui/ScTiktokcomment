@@ -1,3 +1,8 @@
+# V2.5.3 — Transparent Overlay Header & Optional Stroke
+
+- Remove all generated header backing shapes (navy background, white logo plate, top orange divider). Keep original logo pixels and locked 540×218 fit slot / 422 px header geometry. Title uses regular weight 400 and the existing deep blue by default, with optional white stroke (off initially, 1–12 px). Bottom visual and other modules unchanged.
+- The imported logo itself is not modified; use a transparent PNG to avoid baked-in backgrounds. Source-level SVG and geometry checks passed; actual browser rendering and PNG alpha/iPhone checks remain pending. Cache v2530.
+
 # V2.5.2 — Video Overlay Studio
 
 - Default Visual Studio layout: transparent 1080×1920 video overlay. Locked 422 px header (22%), fixed logo slot with preserveAspectRatio meet, editable dark-blue bold white-outline headline. Bottom height 25–45% (35% default); video cutout is actual SVG transparency and exported PNG alpha, not the preview checkerboard. Same header shared across 3 frames. Original full visual mode still supports all 3 ratios.
