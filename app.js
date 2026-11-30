@@ -137,10 +137,27 @@ $('loadPreset').onclick=()=>{let p=getPresets().find(x=>x.name===$('presetList')
 $('newProject').onclick=()=>{if(!confirm('เริ่มโปรเจกต์ใหม่จาก Default Template? คำถามและ Artwork ปัจจุบันจะถูกแทนที่ (Undo ได้) บันทึกงานเดิมก่อนหากต้องการเก็บไว้'))return;applyTemplate(getDefaultTemplate(),false)};
 
 /* Visual Studio adapter: reuse actual Comment renderer without modifying any project object. */
+
+/* Visual-only mock identity: never edits the composition or source comment. */
+window.SCVisualShuffleIdentity=async function(previous={},withPhoto=false){
+ const seed={id:'visual-overlay-only',source:'mock',username:previous.username||'',photo:previous.photo||''};
+ const username=libraryName(seed);if(!username)throw Error('ไม่พบรายชื่อใน Identity Library');
+ const result={username,avatarSeed:uid(),avatarStyle:'initial',photo:'',photoFallback:false};
+ if(!withPhoto)return result;
+ const src=libraryPhoto(seed);if(!src){result.photoFallback=true;return result}
+ try{image(src);const im=imgCache.get(src);if(!im)throw Error('Avatar unavailable');
+ await new Promise((resolve,reject)=>{let timer;const cleanup=()=>{clearTimeout(timer);im.removeEventListener('load',loaded);im.removeEventListener('error',failed)};const loaded=()=>{cleanup();im.naturalWidth>0?resolve():reject(Error('Avatar unavailable'))};const failed=()=>{cleanup();reject(Error('Avatar unavailable'))};timer=setTimeout(failed,8000);im.addEventListener('load',loaded,{once:true});im.addEventListener('error',failed,{once:true});if(im.complete)loaded()});
+ result.photo=src;result.avatarStyle='auto';
+ }catch{result.photoFallback=true}
+ return result;
+};
+
 window.SCVisualTipCard=function(options={}){
  const selectedComment=exportTarget(),settings=selectedComment||state.cardDefaults||defaults().cardDefaults;
  const o={kind:'comment',type:'reply',theme:settings.theme==='dark'?'dark':'light',fontWeight:settings.fontWeight||700,fontSize:Math.max(28,Math.min(64,Number(options.fontSize)||settings.fontSize||43)),source:'mock',username:'SCWORK',comment:String(options.title||'ทริคเล็กๆ').slice(0,80),avatarSeed:'SCWORK-tip',avatarStyle:'initial',photo:''};
- const heads=[{text:String(options.label||'ทริคเล็กๆ').trim()||'ทริคเล็กๆ',weight:500}],m=metrics(o,heads),canvas=document.createElement('canvas'),scale=2;canvas.width=m.W*scale;canvas.height=m.H*scale;
+ const identity=options.identity;
+ if(identity?.username){o.username=String(identity.username);o.avatarSeed=identity.avatarSeed||'SCWORK-tip';o.avatarStyle=identity.avatarStyle||'initial';o.photo=identity.photo||'';if(o.photo&&!image(o.photo)){o.photo='';o.avatarStyle='initial'}}
+ const heads=[...(identity?.username?[{text:'ชื่อสมมติ · '+o.username,weight:700}]:[]),{text:String(options.label||'ทริคเล็กๆ').trim()||'ทริคเล็กๆ',weight:500}],m=metrics(o,heads),canvas=document.createElement('canvas'),scale=2;canvas.width=m.W*scale;canvas.height=m.H*scale;
  try{const ctx=canvas.getContext('2d');if(!ctx)throw Error('Comment renderer unavailable');ctx.scale(scale,scale);card(ctx,o,heads,options.stroke?Math.max(1,Math.min(12,Number(options.strokeWidth)||7)):0);return {src:canvas.toDataURL('image/png'),w:m.W,h:m.H,fontSize:o.fontSize,fontWeight:o.fontWeight,theme:o.theme}}finally{canvas.width=1;canvas.height=1}
 };
 

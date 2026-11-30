@@ -1,0 +1,23 @@
+{
+  "version": "2.6.3",
+  "checks": [
+    "name only",
+    "photo shuffle",
+    "avoid previous identity",
+    "mock identity visible and question preserved",
+    "original mode and unchanged title",
+    "source comment not mutated",
+    "cache invalidation",
+    "original default",
+    "same identity renderer for export",
+    "UI and cache",
+    "unique ids"
+  ],
+  "syntax_checked": [
+    "app.js",
+    "visual-studio.js",
+    "sw.js"
+  ],
+  "browser_tested": false,
+  "physical_iphone_tested": false
+}
