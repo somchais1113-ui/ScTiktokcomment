@@ -1,3 +1,9 @@
+# V2.5.6 — Motion Visual Engine (pilot)
+
+- Optional Motion Mode in Video Overlay page 01 for all 9 technical topics. Only lower panel animates; existing logo, question sync, transparent video area, header, all four static pages and their exports remain unchanged. Play/Pause/Restart, 3/5/8/10 sec, loop toggle; respects reduced motion. Motion off initially. Pages 02–04 remain static intentionally.
+- Export bottom-only GIF89a at 540 px width, up to 15 FPS, fixed 256-color palette, max 24 MB, incremental LZW and cancel. Video export 720 px width at selected FPS via MediaRecorder MP4 if supported, otherwise honestly labeled WebM, or disabled. Header-only full-size transparent PNG for compositing separately. No API or external dependency. GIF color not suitable for color proof; recording duration/FPS may vary by device.
+- Structural checks, mocked draw and independent LZW decoding passed. Real browser canvas, actual GIF playback, MediaRecorder and iPhone QA pending. Cache v2560.
+
 # V2.5.5 — Sync Question by Default
 
 - Visual Overlay opens with Sync Question checked. The selected comment is reused as the card label when it matches the active Visual Topic and fits the 80-character limit; otherwise the curated topic question is used. Main card text is a short topic name, avoiding duplicated questions. Switching topics cannot retain an unrelated question. All four pages retain the same header.
