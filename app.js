@@ -202,6 +202,7 @@ let lastStageSize='';if(typeof ResizeObserver==='function'){new ResizeObserver((
  const phone=matchMedia('(pointer:coarse)');
  const key='sccomment.workspace.split.v1',phoneKey='sccomment.workspace.phone.split.v2';
  const defaultSplit=()=>phoneDevice()?30:55,storageKey=()=>phoneDevice()?phoneKey:key;
+ function markPhone(){workspace.classList.toggle('phone-workspace',phoneDevice())}markPhone();
  let percent=defaultSplit(),gesture=null,raf=0,focusTimer=0,lastHeight=0,restHeight=0,lockedPreview=0,lastWidth=0;
  function loadSplit(){let v=defaultSplit();try{const raw=localStorage.getItem(storageKey());if(raw!==null&&Number.isFinite(Number(raw)))v=clamp(Number(raw),30,75)}catch{}return v}
  percent=loadSplit();
@@ -213,7 +214,7 @@ let lastStageSize='';if(typeof ResizeObserver==='function'){new ResizeObserver((
  function freezePreview(){if(!phoneDevice()||lockedPreview||!editing())return;const height=center.getBoundingClientRect().height;if(height>0){lockedPreview=Math.round(height);workspace.style.setProperty('--sc-preview-lock',lockedPreview+'px')}}
  function viewport(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!mq.matches){lastHeight=restHeight=lastWidth=0;clearLock();document.body.style.removeProperty('--sc-viewport-height');return}const v=window.visualViewport;const height=Math.round(v&&Math.abs(v.scale-1)<.02?v.height:window.innerHeight),width=document.documentElement.clientWidth;if(height<=0)return;if(lastWidth&&Math.abs(width-lastWidth)>40){clearLock();restHeight=height}lastWidth=width;if(!restHeight)restHeight=height;const keyboard=phoneDevice()&&restHeight-height>120;if(keyboard&&editing())freezePreview();if(!keyboard){restHeight=height;clearLock()}if(Math.abs(height-lastHeight)>=2){lastHeight=height;document.body.style.setProperty('--sc-viewport-height',height+'px');clearTimeout(focusTimer);focusTimer=setTimeout(keepFieldVisible,150)}});}
  apply(percent);viewport();window.addEventListener('resize',viewport,{passive:true});window.visualViewport?.addEventListener('resize',viewport,{passive:true});window.addEventListener('pageshow',viewport,{passive:true});if(mq.addEventListener)mq.addEventListener('change',viewport);else mq.addListener(viewport);
- function phoneChanged(){gesture=null;apply(loadSplit());viewport()}if(phone.addEventListener)phone.addEventListener('change',phoneChanged);else phone.addListener(phoneChanged);
+ function phoneChanged(){gesture=null;markPhone();apply(loadSplit());viewport()}if(phone.addEventListener)phone.addEventListener('change',phoneChanged);else phone.addListener(phoneChanged);
  pane.addEventListener('focusin',()=>{freezePreview();clearTimeout(focusTimer);focusTimer=setTimeout(keepFieldVisible,150)});pane.addEventListener('focusout',()=>{viewport()});
  handle.addEventListener('pointerdown',e=>{if(!mq.matches||e.button!==0)return;e.preventDefault();clearLock();gesture={id:e.pointerId,y:e.clientY,start:center.getBoundingClientRect().height,base:Math.max(1,workspace.clientHeight)};handle.setPointerCapture(e.pointerId)});
  handle.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId){apply((gesture.start+e.clientY-gesture.y)/gesture.base*100);e.preventDefault()}});
