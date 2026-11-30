@@ -1,3 +1,9 @@
+# V2.4.1 — Mobile Fit-to-Page
+
+- Phone-only fixed visual-viewport App Shell with bounded Header / active workspace / bottom navigation. Edit tools scroll inside their pane, not the entire page. Preview stage uses the remaining available height; original Fit/Zoom controls are retained. Compact chrome on short viewports and focused-field reveal. Explicit Preview/Edit selection remains independent of keyboard detection.
+- Preview button Deep Blue (#17355D), Edit Pantone 1505 C digital approximation (#FF6900) with dark text; both retain distinct colors in inactive state, active state adds outline and checkmark. Tablet/desktop and caption engine unchanged. Cache v2410.
+- Syntax and isolated viewport/navigation checks passed; actual iPhone Safari visual validation pending.
+
 # V2.4.0 — Mobile Native Workspace
 
 - Phones start in Edit; two explicit bottom tabs switch Preview / Edit, with a quick Preview button at the top of Edit and another directly below the question field. The same canvas, artwork state, selected object, history, zoom and export pipeline are retained. No keyboard event selects a tab or resets the artwork.
