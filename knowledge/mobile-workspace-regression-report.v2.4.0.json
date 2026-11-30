@@ -1,0 +1,23 @@
+{
+  "version": "2.4.0",
+  "simulated_checks": [
+    "phone defaults edit",
+    "keyboard opening leaves edit",
+    "explicit preview works with stale keyboard viewport",
+    "preview active",
+    "keyboard closing cannot change view",
+    "return edit",
+    "quick preview",
+    "repeat navigation",
+    "tablet transition restores split",
+    "tablet unaffected",
+    "tablet saved split retained",
+    "hidden phone tab cannot affect tablet"
+  ],
+  "syntax_checked": [
+    "app.js",
+    "sw.js"
+  ],
+  "physical_iphone_tested": false,
+  "browser_visual_tested": false
+}

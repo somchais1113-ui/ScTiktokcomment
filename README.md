@@ -1,3 +1,9 @@
+# V2.4.0 — Mobile Native Workspace
+
+- Phones start in Edit; two explicit bottom tabs switch Preview / Edit, with a quick Preview button at the top of Edit and another directly below the question field. The same canvas, artwork state, selected object, history, zoom and export pipeline are retained. No keyboard event selects a tab or resets the artwork.
+- Phone edit uses normal page scrolling, not fixed body height or nested tool-pane scroll. Preview has its own large viewport-sized stage and is refitted when requested. Visual viewport only supplies modal sizing and preview refresh; stale keyboard metrics do not suppress Preview. Tablet/desktop retain their existing layout and tablet split settings.
+- TikTok/Instagram/X and Facebook Writing DNA sources unchanged. PWA cache v2400. Syntax and simulated view-switching checks passed; actual Safari/iPhone visual testing and production deployment pending.
+
 # V2.3.2 — iOS Keyboard Editing Mode
 
 - Replaces locked-preview keyboard handling with phone-only temporary editing mode. During software keyboard display, preview and splitter are temporarily hidden, tools get the remaining visible height, and a Done control is provided. Caption and other dialogs are positioned within the visual viewport; active field is scrolled into view. Visual viewport scroll offsets are tracked as well as height. Normal saved split, canvas data and zoom are restored when keyboard closes.
