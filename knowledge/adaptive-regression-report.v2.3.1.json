@@ -1,0 +1,35 @@
+{
+  "version": "2.3.1",
+  "tiktok_baselines": 15,
+  "adaptive_cases": 3,
+  "isolation_cases": 6,
+  "guard_and_rule_cases": 5,
+  "syntax": [
+    "app.js",
+    "social-caption.js",
+    "sw.js"
+  ],
+  "samples": [
+    {
+      "q": "RGB CMYK ต่างกันยังไง",
+      "before": "สีบนจอสดมาก แต่ทำไมพอพิมพ์ออกมาถึงไม่เหมือนที่เห็น?\n\nRGB เป็นระบบสีที่ใช้แสง ส่วน CMY",
+      "after": "RGB เป็นระบบสีที่ใช้แสง ส่วน CMYK ใช้หมึกบนวัสดุพิมพ์ ทั้งสองระบบจึงมีขอบเขตสีที่สร้า",
+      "source": "KL-02-001"
+    },
+    {
+      "q": "Offset กับ Digital เลือกแบบไหนดี?",
+      "before": "พิมพ์น้อยเลือก Digital พิมพ์เยอะเลือก Offset เสมอไปจริงไหม?\n\nOffset แบบดั้งเดิมถ่ายโอ",
+      "after": "Offset แบบดั้งเดิมถ่ายโอนหมึกจากเพลทผ่านผ้ายางลงบนวัสดุ ส่วน Digital Printing สามารถส",
+      "source": "KL-03-001"
+    },
+    {
+      "q": "ทำไมตั้งค่า 300 แล้วภาพยังแตก?",
+      "before": "ตั้ง 300 DPI แล้วทำไมภาพยังแตก? ตัวเลขอย่างเดียวไม่ได้บอกว่าภาพพอสำหรับงานพิมพ์\n\nความ",
+      "after": "ความคมชัดของภาพพิมพ์ต้องดูจำนวนพิกเซลเทียบกับขนาดที่นำไปใช้งานจริง ไม่ใช่ดูแค่ตัวเลข ",
+      "source": "KL-05-006"
+    }
+  ],
+  "physical_iphone_tested": false,
+  "mobile_viewport_mock_checks": 6,
+  "mobile_viewport_mock_status": "passed (simulated viewport, not device/browser visual test)"
+}
