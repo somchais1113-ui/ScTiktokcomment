@@ -11,7 +11,8 @@
     "original default",
     "same identity renderer for export",
     "UI and cache",
-    "unique ids"
+    "unique ids",
+    "shuffle failure status retained after preview refresh"
   ],
   "syntax_checked": [
     "app.js",
