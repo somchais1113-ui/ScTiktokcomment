@@ -140,7 +140,7 @@ $('newProject').onclick=()=>{if(!confirm('เริ่มโปรเจกต�
 window.SCVisualTipCard=function(options={}){
  const selectedComment=exportTarget(),settings=selectedComment||state.cardDefaults||defaults().cardDefaults;
  const o={kind:'comment',type:'reply',theme:settings.theme==='dark'?'dark':'light',fontWeight:settings.fontWeight||700,fontSize:Math.max(28,Math.min(64,Number(options.fontSize)||settings.fontSize||43)),source:'mock',username:'SCWORK',comment:String(options.title||'ทริคเล็กๆ').slice(0,80),avatarSeed:'SCWORK-tip',avatarStyle:'initial',photo:''};
- const heads=[{text:'ทริคเล็กๆ',weight:500}],m=metrics(o,heads),canvas=document.createElement('canvas'),scale=2;canvas.width=m.W*scale;canvas.height=m.H*scale;
+ const heads=[{text:String(options.label||'ทริคเล็กๆ').trim()||'ทริคเล็กๆ',weight:500}],m=metrics(o,heads),canvas=document.createElement('canvas'),scale=2;canvas.width=m.W*scale;canvas.height=m.H*scale;
  try{const ctx=canvas.getContext('2d');if(!ctx)throw Error('Comment renderer unavailable');ctx.scale(scale,scale);card(ctx,o,heads,options.stroke?Math.max(1,Math.min(12,Number(options.strokeWidth)||7)):0);return {src:canvas.toDataURL('image/png'),w:m.W,h:m.H,fontSize:o.fontSize,fontWeight:o.fontWeight,theme:o.theme}}finally{canvas.width=1;canvas.height=1}
 };
 

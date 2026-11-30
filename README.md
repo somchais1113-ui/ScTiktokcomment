@@ -1,3 +1,9 @@
+# V2.5.5 — Sync Question by Default
+
+- Visual Overlay opens with Sync Question checked. The selected comment is reused as the card label when it matches the active Visual Topic and fits the 80-character limit; otherwise the curated topic question is used. Main card text is a short topic name, avoiding duplicated questions. Switching topics cannot retain an unrelated question. All four pages retain the same header.
+- Uncheck Sync Question to restore the label “ทริคเล็กๆ” and an editable manual title; per-topic manual edits are retained until the dialog is reopened. Each new open defaults to sync on. No edits to the source comment or caption modules.
+- Source-level resolver, shared renderer mock, geometry and syntax checks passed. Real browser/iPhone rendering and export pending. Cache v2550.
+
 # V2.5.4 — Tip Card & Product Application
 
 - Overlay headline now uses the same Canvas Comment renderer (font family, weight, bubble, avatar and wrapping), with a single SCWORK tip label “ทริคเล็กๆ” and no simulated customer attribution. The adapter uses a copy of selected comment settings/defaults, never mutates composition state. Optional title stroke is retained. Locked header/transparent center/logo slot unchanged; tip card fits the reserved header region.
