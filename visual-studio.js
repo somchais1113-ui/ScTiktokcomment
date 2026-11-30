@@ -61,11 +61,12 @@ const productExamples={
  fold:{name:'Product example',title:['กล่องสีแตกตรงรอยพับ'],sub:'FOLDING CARTON · CREASE CHECK',diagram:'product-fold',foot:['ภาพจำลอง · ทดลองพับบนวัสดุจริง']}
 };
 for(const k of Object.keys(productExamples))topics[k].pages.push(productExamples[k]);
-const basicKeys=Object.keys(topics);
 const pro=global.SCProKnowledge;
 if(pro)for(const [k,d] of Object.entries(pro.data)){
- topics['pro-'+k]={source:'SC-PRO-'+k.toUpperCase(),label:d.label.toUpperCase(),match:new RegExp(d.match,'i'),external:d.ref,note:d.pages.map(p=>p[3]).join(' · '),pages:d.pages.map((p,i)=>({name:p[0],title:[p[1]],sub:p[2],diagram:'pro-'+k+':'+i,foot:[p[3]]}))};
+ const isBasic=k.startsWith('basic-'),topicKey=isBasic?k.slice(6):'pro-'+k;
+ topics[topicKey]={source:(isBasic?'SC-BASIC-':'SC-PRO-')+k.replace(/^basic-/,'').toUpperCase(),label:d.label.toUpperCase(),match:new RegExp(d.match,'i'),external:d.ref,note:d.pages.map(p=>p[3]).join(' · '),pages:d.pages.map((p,i)=>({name:p[0],title:[p[1]],sub:p[2],diagram:'pro-'+k+':'+i,foot:[p[3]]}))};
 }
+const basicKeys=Object.keys(topics).filter(k=>!k.startsWith('pro-'));
 const pageCount=k=>topics[k].pages.length;
 const dataImage=src=>typeof src==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src);
 function imageTag(src,x,y,w,h,id=''){if(!dataImage(src))throw Error('Invalid image data');return '<image'+(id?' id="'+id+'"':'')+' href="'+esc(src)+'" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="'+esc(src)+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>'}
@@ -147,7 +148,7 @@ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" vie
 const overlayTitles={ppi:'ตั้งค่า 300 DPI แล้วทำไมภาพยังแตก?',color:'RGB กับ CMYK ต่างกันอย่างไร?',bleed:'ทำไมต้องเผื่อตัดตก?',black:'Rich Black กับ 100K ต่างกันอย่างไร?',pantone:'Pantone C กับ U ต่างกันอย่างไร?',halftone:'Halftone & Screen Ruling',overprint:'Overprint กับ Knockout',register:'ทำไมงานพิมพ์ถึงสีเหลื่อม?',fold:'ทำไมสีแตกบริเวณรอยพับ?'};
 
 const shortTopics={ppi:'Effective PPI',color:'RGB vs CMYK',bleed:'Bleed / ระยะตัดตก',black:'Rich Black vs 100K',pantone:'Pantone C / U',halftone:'Halftone & LPI',overprint:'Overprint & Knockout',register:'Misregistration / สีเหลื่อม',fold:'Fold Cracking / รอยพับ'};
-if(pro)for(const [k,d] of Object.entries(pro.data)){overlayTitles['pro-'+k]=d.question;shortTopics['pro-'+k]=d.label;}
+if(pro)for(const [k,d] of Object.entries(pro.data)){const id=k.startsWith('basic-')?k.slice(6):'pro-'+k;overlayTitles[id]=d.question;shortTopics[id]=d.label;}
 function resolveTip(topic,question='',sync=true,manual=''){
  const fallback=overlayTitles[topic];if(!fallback)throw Error('Unknown visual topic');
  const q=String(question||'').trim().replace(/\s+/g,' ');
@@ -177,8 +178,8 @@ const doc=global.document,$=id=>doc.getElementById(id),dlg=$('visualDialog');if(
 const level=$('visualKnowledgeLevel'),topic=$('visualTopic'),ratio=$('visualRatio'),brand=$('visualBrand'),img=$('visualPreview'),msg=$('visualStatus'),share=$('visualShare');
 let index=0,previewURL='',prepared=null,busy=false,token=0,logoData='',customLogo='',logoSeq=0,logoBusy=false;const layout=$('visualLayout'),headline=$('visualHeadline'),bottom=$('visualBottom'),logoChoice=$('visualLogo'),titleSize=$('visualTitleSize');const titleStroke=$('visualTitleStroke'),titleStrokeWidth=$('visualStrokeWidth');const productPhotos=new Map();let productLoading=false;const isOverlay=()=>layout.value==='overlay';const outputSize=()=>isOverlay()?sizes.portrait:sizes[ratio.value];const outputRatio=()=>isOverlay()?'overlay-portrait':ratio.value;const syncQuestion=$('visualSyncQuestion');let sourceQuestion='',tipCache=null;const manualTitles=new Map();let resolvedTip=null;function getTip(){const resolved=resolvedTip||resolveTip(topic.value,sourceQuestion,syncQuestion.checked,headline.value);const key=JSON.stringify([resolved.label,resolved.title,titleSize.value,titleStroke.checked,titleStrokeWidth.value]);if(tipCache?.key===key)return tipCache.value;const value=global.SCVisualTipCard({label:resolved.label,title:resolved.title,fontSize:titleSize.value,stroke:titleStroke.checked,strokeWidth:titleStrokeWidth.value});tipCache={key,value};return value}const outputSVG=(i,headerOnly=false)=>isOverlay()?makeOverlay(topic.value,i,{title:resolvedTip?.label||overlayTitles[topic.value],bottom:bottom.value,logo:logoData,tip:getTip(),photo:productPhotos.get(topic.value),headerOnly}):makeSVG(topic.value,i,ratio.value,brand.checked,productPhotos.get(topic.value));
 
-const basicOptions=Array.from(topic.options).map(o=>({value:o.value,label:o.textContent}));
-function setLevel(next,key){level.value=next==='pro'?'pro':'basic';topic.replaceChildren(...basicOptions.map(o=>{const el=doc.createElement('option');el.value=level.value==='pro'?'pro-'+o.value:o.value;el.textContent=o.label;return el}));topic.value=(level.value==='pro'?'pro-':'')+(key||'ppi').replace(/^pro-/,'');$('visualLevelHint').textContent=level.value==='pro'?'Pro · กลไก เทคนิค และข้อควรพิจารณาก่อนผลิต':'Basic · อธิบายพื้นฐานให้เข้าใจง่าย';}
+const basicOptions=Array.from(topic.options).map(o=>({value:o.value,label:o.textContent,group:o.parentElement?.tagName==='OPTGROUP'?o.parentElement.label:'Core Topics'}));
+function setLevel(next,key){level.value=next==='pro'?'pro':'basic';const groups=new Map();for(const o of basicOptions){if(!groups.has(o.group)){const group=doc.createElement('optgroup');group.label=o.group;groups.set(o.group,group)}const el=doc.createElement('option');el.value=level.value==='pro'?'pro-'+o.value:o.value;el.textContent=o.label;groups.get(o.group).append(el)}topic.replaceChildren(...groups.values());topic.value=(level.value==='pro'?'pro-':'')+(key||'ppi').replace(/^pro-/,'');$('visualLevelHint').textContent=level.value==='pro'?'Pro · กลไก เทคนิค และข้อควรพิจารณาก่อนผลิต':'Basic · อธิบายพื้นฐานให้เข้าใจง่าย';}
 level.addEventListener('change',()=>{const k=topic.value;setLevel(level.value,k);index=0;tipCache=null;headline.value=manualTitles.get(topic.value)||overlayTitles[topic.value];show()});
 $('visualCopyProCaption').addEventListener('click',async()=>{if(!topic.value.startsWith('pro-'))return;const value=pro.caption(topic.value.slice(4),index);try{await navigator.clipboard.writeText(value);$('visualLevelStatus').textContent='คัดลอก Caption แล้ว'}catch{$('visualLevelStatus').textContent='คัดลอกอัตโนมัติไม่ได้ · เลือกข้อความด้านล่าง';$('visualProCaptionText').hidden=false;$('visualProCaptionText').select()}});
 const motionMode=$('visualMotionMode'),motionCanvas=$('visualMotionCanvas'),motionDuration=$('visualMotionDuration'),motionFPS=$('visualMotionFPS'),motionLoop=$('visualMotionLoop'),fullResolution=$('visualFullGifResolution');

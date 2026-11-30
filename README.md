@@ -1,3 +1,7 @@
+# V2.6.2 — Expanded Technical Visual Library
+
+- 10 added topics in Basic and Pro (19 per level, 38 total; 152 four-page visuals). New topics: Vector/Raster, Links/Embed, Fonts/Outline, PDF/X, Offset/Digital, GSM/Thickness, UV/Lamination, Foil/Emboss, Barcode, White Ink. Basic vs Pro share original schematic geometry where appropriate, but Pro provides deeper production notes and terminology. Topic dropdown grouped by category. Motion page 01, product photo import page 04, existing Sync and export pipelines unchanged. Source references in each pack. Barcode illustrations are nonfunctional schematic only. Browser/device visual QA pending.
+
 # V2.6.1 — Basic / Pro Knowledge Expansion
 
 - Basic remains the existing nine topics and 36 pages. Pro adds nine technical topic sets and 36 original schematics; page 01 has a separate animated diagram driven by the same scene engine as the Pro static illustration. All existing exporters, including ProRes, reuse SCMotion.draw. Pro topic IDs isolate manual titles, imported examples and filenames. Explicit technical questions can auto-select Pro; ambiguous questions require manual selection. Pro page caption is a local copyable draft with required tags, not a change to existing contextual Caption Engine. All diagrams are schematic, no measured color claims or universal production tolerances. Browser/export visual QA and detailed technical editorial review remain pending.
