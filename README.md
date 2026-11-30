@@ -1,3 +1,7 @@
+# V2.6.3 — Visual Question Identity Shuffle
+
+- Visual Overlay now offers Original SCWORK, Shuffle Name (initial avatar), and Shuffle Name + Avatar (existing mock identity library, initial fallback if photo cannot load). Random selection is explicitly labeled as a fictional name in the card. Press Shuffle to change identity; name and avatar are stable across pages, topics, static and motion exports until changed. Opening a new Visual Studio session starts in original mode. No mutation of source question or composition; Sync Question and fixed header bounds unchanged. Added name row may reduce fitted card size for long names/questions. Browser rendering and device tests pending. Cache v2630.
+
 # V2.6.2 — Expanded Technical Visual Library
 
 - 10 added topics in Basic and Pro (19 per level, 38 total; 152 four-page visuals). New topics: Vector/Raster, Links/Embed, Fonts/Outline, PDF/X, Offset/Digital, GSM/Thickness, UV/Lamination, Foil/Emboss, Barcode, White Ink. Basic vs Pro share original schematic geometry where appropriate, but Pro provides deeper production notes and terminology. Topic dropdown grouped by category. Motion page 01, product photo import page 04, existing Sync and export pipelines unchanged. Source references in each pack. Barcode illustrations are nonfunctional schematic only. Browser/device visual QA pending.
