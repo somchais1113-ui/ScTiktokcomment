@@ -1,3 +1,9 @@
+# V2.5.4 — Tip Card & Product Application
+
+- Overlay headline now uses the same Canvas Comment renderer (font family, weight, bubble, avatar and wrapping), with a single SCWORK tip label “ทริคเล็กๆ” and no simulated customer attribution. The adapter uses a copy of selected comment settings/defaults, never mutates composition state. Optional title stroke is retained. Locked header/transparent center/logo slot unchanged; tip card fits the reserved header region.
+- Fourth Product Application diagram for all 9 packs; optional user-supplied product photo on page 4, kept per topic for the current session only. Product diagrams are schematic, not real production evidence. Both overlay and full modes export four independent PNGs in ZIP. Total 36 visual pages / 108 full-mode ratio variants. SVG tip card includes raster PNG from the shared renderer.
+- Structural checks and syntax passed. Actual browser Canvas, Thai font, PNG/ZIP alpha and physical iPhone QA pending. Cache v2540.
+
 # V2.5.3 — Transparent Overlay Header & Optional Stroke
 
 - Remove all generated header backing shapes (navy background, white logo plate, top orange divider). Keep original logo pixels and locked 540×218 fit slot / 422 px header geometry. Title uses regular weight 400 and the existing deep blue by default, with optional white stroke (off initially, 1–12 px). Bottom visual and other modules unchanged.
