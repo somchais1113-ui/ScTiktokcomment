@@ -1,3 +1,8 @@
+# V2.5.7 — Unified Animated Overlay GIF
+
+- Full Animated GIF exports the existing locked header, original selected logo, Sync Question card, transparent center, and page 01 animated lower panel in one 9:16 GIF. First frame is full-size; subsequent frames update only the opaque bottom region with GIF disposal 1. 540×960 / 720×1280 default / 1080×1920, FPS capped at 15/12/8 respectively, 24 MB cap. 1-bit alpha and 255 opaque palette colors (index 0 reserved). Existing static and split exports unchanged. No API.
+- GIF colors and translucent edges are approximated; check editor compatibility. Source checks and encoded test fixture generated; actual browser export, real logo appearance and iPhone/editor QA pending. Cache v2570.
+
 # V2.5.6 — Motion Visual Engine (pilot)
 
 - Optional Motion Mode in Video Overlay page 01 for all 9 technical topics. Only lower panel animates; existing logo, question sync, transparent video area, header, all four static pages and their exports remain unchanged. Play/Pause/Restart, 3/5/8/10 sec, loop toggle; respects reduced motion. Motion off initially. Pages 02–04 remain static intentionally.
