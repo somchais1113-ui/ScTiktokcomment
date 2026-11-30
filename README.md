@@ -1,3 +1,10 @@
+# V2.4.2 — Safe Reset & Compact Phone Controls
+
+- Reset button next to appearance toggle. Reset View returns Fit zoom and scroll positions without replacing artwork, preferences, templates or training data. Reset Project uses existing confirmation and Undo-supported default template path; no browser reload or storage clearing.
+- Phone-only Layers and Project & Brand Presets controls share one row; their existing details open full width, one at a time. Desktop and tablet native sections remain independent. V2.4.1 viewport and navigation unchanged.
+- Code review priorities: IndexedDB project recovery; persistent platform draft recovery and feedback backups; actual WebKit/device regression checks; expand Facebook approved style rules and official X length validation. These are roadmap items, not implemented in this release.
+- Syntax and isolated controller/static checks passed; physical device visual validation pending. PWA v2420.
+
 # V2.4.1 — Mobile Fit-to-Page
 
 - Phone-only fixed visual-viewport App Shell with bounded Header / active workspace / bottom navigation. Edit tools scroll inside their pane, not the entire page. Preview stage uses the remaining available height; original Fit/Zoom controls are retained. Compact chrome on short viewports and focused-field reveal. Explicit Preview/Edit selection remains independent of keyboard detection.

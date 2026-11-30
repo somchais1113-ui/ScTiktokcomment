@@ -1,0 +1,26 @@
+{
+  "version": "2.4.2",
+  "checks": [
+    "HTML IDs unique",
+    "reset adjacent theme",
+    "mobile two-column controls",
+    "desktop native summaries retained",
+    "reset opens menu without changing artwork",
+    "cancel no changes",
+    "view resets zoom and scroll",
+    "view reset retains state and calls repaint",
+    "project delegates existing confirmation path",
+    "layers expands",
+    "presets replaces layers",
+    "collapse returns compact row",
+    "phone buttons inert on desktop",
+    "desktop details independent",
+    "fit shell unchanged"
+  ],
+  "syntax_checked": [
+    "app.js",
+    "sw.js"
+  ],
+  "physical_iphone_tested": false,
+  "browser_visual_tested": false
+}
