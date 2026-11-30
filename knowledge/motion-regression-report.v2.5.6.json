@@ -136,7 +136,10 @@
     "GIF frame",
     "static default and cache",
     "scope and cleanup",
-    "unique HTML IDs"
+    "unique HTML IDs",
+    "PPI maximum-size grid and numeric label separated",
+    "motion paused on static export",
+    "recorded MIME determines extension"
   ],
   "syntax_checked": [
     "visual-motion.js",
