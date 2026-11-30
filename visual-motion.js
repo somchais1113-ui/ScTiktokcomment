@@ -13,6 +13,7 @@ const themes={
  register:['CMYK · REGISTRATION','ภาพขยายจำลองตำแหน่งเพลทสี'],
  fold:['CREASE / FOLD','ภาพจำลองแรงยืดที่ผิวด้านนอก ไม่ใช่ผลทดสอบวัสดุ']
 };
+const pro=global.SCProKnowledge;if(pro)for(const [key,d] of Object.entries(pro.data))themes['pro-'+key]=[d.pages[0][2],d.pages[0][3]];
 function phaseAt(t,duration=5,loop=true){const v=Math.max(0,Number(t)||0)/Math.max(.1,duration);return loop?(1-Math.cos(2*Math.PI*(v%1)))/2:Math.min(1,v)}
 function draw(ctx,w,h,topic,p){if(!themes[topic])throw Error('Unknown motion topic');p=Math.max(0,Math.min(1,p));ctx.save();ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.restore();ctx.save();const sx=w/1080,logicalH=h/sx;ctx.scale(sx,sx);
 const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},D=(x,y,r,c)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()},L=(x,y,X,Y,c=navy,sw=3)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.lineWidth=sw;ctx.strokeStyle=c;ctx.stroke()},T=(s,x,y,size=28,c=ink,weight=600)=>{ctx.font=weight+' '+size+'px Arial, "Noto Sans Thai", Thonburi, Tahoma, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y,1000)},O=(x,y,w,h,c=navy,sw=3)=>{ctx.strokeStyle=c;ctx.lineWidth=sw;ctx.strokeRect(x,y,w,h)};
@@ -21,6 +22,7 @@ R(0,0,1080,8,orange);T(themes[topic][0],540,42,30,navy,800);T(themes[topic][1],5
 const maxH=Math.max(50,logicalH-174),scale=Math.min(920/800,maxH/440);ctx.save();ctx.translate((1080-800*scale)/2,74+(maxH-440*scale)/2);ctx.scale(scale,scale);
 const grid=(x,y,cell)=>{for(let i=0;i<12;i++)for(let j=0;j<12;j++)R(x+i*cell,y+j*cell,cell+.05,cell+.05,Math.hypot(i-5.5,j-5.5)<4?orange:navy)};
 const pair=()=>{R(18,20,372,390,panel);R(410,20,372,390,panel)};
+if(topic.startsWith('pro-')){pro.paint(ctx,topic.slice(4),0,p);ctx.restore();ctx.restore();return;}
 switch(topic){
 case 'ppi':{const cell=8+16*p,inch=4+8*p;pair();T('4 inches',204,62,29);grid(156,135,8);T('300 PPI',204,359,40,navy,800);T(inch.toFixed(1)+' inches',596,62,29);grid(596-cell*6,202-cell*6,cell);T(Math.round(1200/inch)+' PPI',596,381,40,orange,800);break}
 case 'color':{pair();T('RGB · LIGHT',204,62,28);T('CMY · INK',596,62,28);R(43,96,322,230,'#121820');ctx.globalCompositeOperation='lighter';['#FF0000','#00FF00','#0000FF'].forEach((c,i)=>{const a=i*Math.PI*2/3-Math.PI/2,off=70-47*p;D(204+Math.cos(a)*off,211+Math.sin(a)*off,65,c)});ctx.globalCompositeOperation='source-over';R(435,96,322,230,'#fff');ctx.globalCompositeOperation='multiply';[C,M,Y].forEach((c,i)=>{const a=i*Math.PI*2/3-Math.PI/2,off=70-47*p;D(596+Math.cos(a)*off,211+Math.sin(a)*off,65,c)});ctx.globalCompositeOperation='source-over';T('Additive',204,368,26);T('Subtractive',596,368,26);break}
