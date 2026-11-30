@@ -1,3 +1,8 @@
+# V2.5.9 — Full HD MP4 Header Quality
+
+- Full MP4 White/Green now builds a native-size header from original logo and shared comment-card PNG, without nested SVG image rasterization. High-quality resampling, cached native header, same locked layout. Capture contentHint=detail where supported. Requested bitrate 24/12/6 Mbps for 1080/720/540 widths. Full HD 1080×1920 default remains. Actual encoder bitrate is browser-controlled; H.264 chroma subsampling and lossy compression remain.
+- Verify capture track dimensions when available and MP4 sample-entry or track metadata before download; reject mismatch or unreadable metadata. Existing GIF, PNG, bottom-only video and other modules unchanged. Source and synthetic MP4 metadata tests passed; actual export sharpness, device encoding and editor QA pending. Cache v2590.
+
 # V2.5.8 — Full Animated MP4
 
 - Full composition MP4 white and green-screen modes reuse the locked SVG header and the same lower-panel motion renderer. Default 1080×1920 and 30 FPS; 540/720 widths and 15/24 FPS remain selectable. Native H.264 MediaRecorder capability detection; unsupported browsers disable MP4, never rename WebM. Real-time frame cadence depends on device; keep the tab visible. MP4 has no transparency; green screen requires a compatible editor and may remove matching green diagram content unless keyed only in the window. GIF transparent and existing split/static exports retained. MP4 download and optional native file sharing. Cache v2580.
