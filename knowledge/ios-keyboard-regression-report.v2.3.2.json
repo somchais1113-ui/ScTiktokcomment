@@ -1,0 +1,29 @@
+{
+  "version": "2.3.2",
+  "simulated_phone_checks": [
+    "initial split",
+    "focus without shrink",
+    "keyboard class",
+    "visual offset",
+    "field reveal",
+    "viewport pan",
+    "blur latch",
+    "restore split and preview",
+    "dialog reveal",
+    "second close",
+    "browser bar only"
+  ],
+  "simulated_tablet_checks": [
+    "initial split",
+    "focus without shrink",
+    "keyboard class off",
+    "offset zero",
+    "fixed layout off",
+    "split retained"
+  ],
+  "syntax_checked": [
+    "app.js",
+    "sw.js"
+  ],
+  "device_tested": false
+}

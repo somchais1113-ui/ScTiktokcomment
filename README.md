@@ -1,3 +1,9 @@
+# V2.3.2 — iOS Keyboard Editing Mode
+
+- Replaces locked-preview keyboard handling with phone-only temporary editing mode. During software keyboard display, preview and splitter are temporarily hidden, tools get the remaining visible height, and a Done control is provided. Caption and other dialogs are positioned within the visual viewport; active field is scrolled into view. Visual viewport scroll offsets are tracked as well as height. Normal saved split, canvas data and zoom are restored when keyboard closes.
+- Skip canvas rendering while editing mode is active; no changes to Narrative, social writing rules, export or desktop/tablet layout. Existing question selection remains single synchronous selection (no second animation-frame selection).
+- Syntax and simulated viewport/focus tests passed; real iPhone/Safari visual verification pending. Cache v2320.
+
 # V2.3.1 — Adaptive Facebook Writing & Phone Editing Stability
 
 - Facebook-only approved Writing DNA profile: hook, structure, paragraph spacing, CTA. Suggests hook and spacing from approved local examples, then requires explicit approval; reorders reviewed single-topic narrative passages without reusing example prose or adding facts. Existing Facebook output remains default until enabled. Multi-topic/unreviewed results keep existing safeguards.
