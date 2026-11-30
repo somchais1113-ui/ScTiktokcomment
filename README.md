@@ -1,3 +1,7 @@
+# V2.6.0 — ProRes 4444 Alpha (Beta)
+
+- Optional MOV export for overlay motion page 01. Always 1080×1920, selected 15/24/30 FPS, 3 or 5 seconds initially (up to 150 frames). Original logo and shared question card native header; transparent center; unchanged animated bottom. Pinned single-thread @ffmpeg/core 0.12.10 loaded from jsDelivr on demand in a dedicated worker. No media upload or API; first use needs internet and sufficient RAM. Existing MP4/GIF/static exports retained. ProRes export uses PNG RGBA frames, prores_ks profile 4, yuva444p10le, alpha_bits 16, verifies actual alpha using a 16×16 probe before generating frames, then checks MOV track ap4h/1080×1920. No fake fallback. Cancellation terminates worker, bounded PNG input 96 MB and MOV output 180 MB, recommends Mac/Desktop. Browser runtime and mobile/editor QA still pending; do not advertise as guaranteed iPhone support. Cache v2600.
+
 # V2.5.9 — Full HD MP4 Header Quality
 
 - Full MP4 White/Green now builds a native-size header from original logo and shared comment-card PNG, without nested SVG image rasterization. High-quality resampling, cached native header, same locked layout. Capture contentHint=detail where supported. Requested bitrate 24/12/6 Mbps for 1080/720/540 widths. Full HD 1080×1920 default remains. Actual encoder bitrate is browser-controlled; H.264 chroma subsampling and lossy compression remain.

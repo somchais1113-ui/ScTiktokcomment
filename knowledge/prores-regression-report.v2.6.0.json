@@ -1,0 +1,34 @@
+{
+  "version": "2.6.0",
+  "checks": [
+    "Full HD 3s 15fps",
+    "Full HD 3s 24fps",
+    "Full HD 3s 30fps",
+    "Full HD 5s 15fps",
+    "Full HD 5s 24fps",
+    "Full HD 5s 30fps",
+    "duration guard 0",
+    "duration guard 8",
+    "duration guard 10",
+    "correct codec args",
+    "actual alpha runtime preflight",
+    "transparent composition",
+    "MOV metadata codec guard",
+    "cancel and cleanup",
+    "memory limits",
+    "UI and cache wiring",
+    "existing exports retained"
+  ],
+  "syntax_checked": [
+    "visual-prores-worker.js",
+    "visual-prores.js",
+    "visual-motion.js",
+    "visual-studio.js",
+    "sw.js"
+  ],
+  "wasm_runtime_tested": false,
+  "browser_tested": false,
+  "physical_iphone_tested": false,
+  "editor_tested": false,
+  "codec_runtime_probe_required": true
+}
