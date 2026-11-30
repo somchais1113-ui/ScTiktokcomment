@@ -1,3 +1,9 @@
+# V2.5.1 — Expanded Technical Visuals & Local Reference Library
+
+- Six new visual packs: Rich Black, Pantone C/U, AM Halftone / LPI, Overprint / Knockout, Misregistration and Fold Cracking. Total 9 topics × 3 diagrams × 3 aspect ratios = 81 SVG variants. The first four existing knowledge-backed additions retain source IDs; Halftone and Fold Cracking use separate technical references VIS-REF-01 (Adobe InDesign halftone frequency) and VIS-REF-02 (Holmen/Iggesund creasing and folding). No modification to caption knowledge runtime. All colors and print defect diagrams are schematic.
+- New local IndexedDB Reference Library for user-provided Software Screenshots and Production Photography. Requires image title and source/rights; imports JPEG/PNG/WebP up to 12 MB, previews, downloads originals and deletes with confirmation. Starts empty, no third-party assets bundled. Data is local to browser and may be lost if storage is cleared; export originals for backup. No automatic screenshot or photo generation.
+- Existing app.js and caption modules unchanged; cache v2510. SVG structural, topic matching and integration checks passed; actual browser rendering, IndexedDB import/export, iPhone and PNG/ZIP QA pending.
+
 # V2.5.0 — Visual Studio (pilot)
 
 - New independent Visual Studio dialog: three curated visual packs based on existing Knowledge Library KL-05-006, KL-02-001 and KL-05-001. Each pack has three separate technical SVG diagrams and selectable portrait 1080×1920, wide 1920×1080 or square 1080×1080 output. Optional SCWORK text signature, not a master-logo reproduction. No external image or AI API.
