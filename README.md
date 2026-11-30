@@ -1,3 +1,8 @@
+# V2.5.8 — Full Animated MP4
+
+- Full composition MP4 white and green-screen modes reuse the locked SVG header and the same lower-panel motion renderer. Default 1080×1920 and 30 FPS; 540/720 widths and 15/24 FPS remain selectable. Native H.264 MediaRecorder capability detection; unsupported browsers disable MP4, never rename WebM. Real-time frame cadence depends on device; keep the tab visible. MP4 has no transparency; green screen requires a compatible editor and may remove matching green diagram content unless keyed only in the window. GIF transparent and existing split/static exports retained. MP4 download and optional native file sharing. Cache v2580.
+- Source regression test included; actual device recording and TikTok/CapCut import require browser QA.
+
 # V2.5.7 — Unified Animated Overlay GIF
 
 - Full Animated GIF exports the existing locked header, original selected logo, Sync Question card, transparent center, and page 01 animated lower panel in one 9:16 GIF. First frame is full-size; subsequent frames update only the opaque bottom region with GIF disposal 1. 540×960 / 720×1280 default / 1080×1920, FPS capped at 15/12/8 respectively, 24 MB cap. 1-bit alpha and 255 opaque palette colors (index 0 reserved). Existing static and split exports unchanged. No API.
