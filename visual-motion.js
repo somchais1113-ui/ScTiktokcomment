@@ -76,14 +76,23 @@ function mp4Format(){
  }
  return null;
 }
+
+function exportBitrate(w){return w===1080?24000000:w===720?12000000:6000000}
+function headerRects(tip,w,h){const f=Math.min(900/tip.w,174/tip.h),cw=tip.w*f,ch=tip.h*f,sx=w/1080,sy=h/1920;return {logo:[270*sx,22*sy,540*sx,218*sy],tip:[(1080-cw)/2*sx,(248+(174-ch)/2)*sy,cw*sx,ch*sy]}}
+function containedRect(iw,ih,rect){if(!(iw>0&&ih>0))throw Error('Invalid source image');const [x,y,w,h]=rect,s=Math.min(w/iw,h/ih),dw=iw*s,dh=ih*s;return [x+(w-dw)/2,y+(h-dh)/2,dw,dh]}
+function loadOriginal(src){if(typeof src!=='string'||!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src))return Promise.reject(Error('Invalid header source'));return new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>reject(Error('โหลด Header ไม่สำเร็จ')),12000);im.onload=()=>{clearTimeout(timer);resolve(im)};im.onerror=()=>{clearTimeout(timer);reject(Error('อ่าน Header ไม่สำเร็จ'))};im.src=src})}
+async function nativeHeader(assets,w,h){if(!assets?.tip?.src||!assets.logo)throw Error('Header source unavailable');const [logo,tip]=await Promise.all([loadOriginal(assets.logo),loadOriginal(assets.tip.src)]),c=global.document.createElement('canvas');c.width=w;c.height=Math.ceil(422*h/1920);try{const ctx=c.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const r=headerRects(assets.tip,w,h);for(const [im,rect] of [[logo,r.logo],[tip,r.tip]])ctx.drawImage(im,...containedRect(im.naturalWidth,im.naturalHeight,rect));return c}catch(e){c.width=1;c.height=1;throw e}}
+function mp4Dimensions(bytes){const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),str=(p,n)=>String.fromCharCode(...bytes.subarray(p,p+n));function boxes(start,end){const out=[];for(let p=start;p+8<=end;){let size=dv.getUint32(p),head=8;if(size===1){if(p+16>end)break;size=dv.getUint32(p+8)*4294967296+dv.getUint32(p+12);head=16}else if(size===0)size=end-p;if(size<head||p+size>end)break;out.push({type:str(p+4,4),start:p+head,end:p+size});p+=size}return out}
+const moov=boxes(0,bytes.length).find(b=>b.type==='moov');if(!moov)return null;for(const tr of boxes(moov.start,moov.end).filter(b=>b.type==='trak')){const children=boxes(tr.start,tr.end),mdia=children.find(b=>b.type==='mdia'),tkhd=children.find(b=>b.type==='tkhd');if(!mdia||!tkhd)continue;const md=boxes(mdia.start,mdia.end),handler=md.find(b=>b.type==='hdlr');if(!handler||handler.start+12>handler.end||str(handler.start+8,4)!=='vide')continue;const minf=md.find(b=>b.type==='minf'),stbl=minf&&boxes(minf.start,minf.end).find(b=>b.type==='stbl'),stsd=stbl&&boxes(stbl.start,stbl.end).find(b=>b.type==='stsd');if(stsd&&stsd.start+8<=stsd.end){for(const e of boxes(stsd.start+8,stsd.end)){if(['avc1','avc3','hvc1','hev1','encv','mp4v'].includes(e.type)&&e.start+28<=e.end){const w=dv.getUint16(e.start+24),h=dv.getUint16(e.start+26);if(w&&h)return {w,h,source:'sample-entry'}}}}if(tkhd.end-tkhd.start>=84){const w=dv.getUint32(tkhd.end-8)/65536,h=dv.getUint32(tkhd.end-4)/65536;if(w>0&&h>0)return {w,h,source:'track-header'}}}return null}
+
 function fullVideoSpec(width,bottom,requestedFPS){
  const spec=fullSpec(width,bottom,requestedFPS);
- return {...spec,fps:[15,24,30].includes(Number(requestedFPS))?Number(requestedFPS):30,limit:30};
+ return {...spec,fps:[15,24,30].includes(Number(requestedFPS))?Number(requestedFPS):30,limit:30,bitrate:exportBitrate(spec.w)};
 }
 function drawFullFrame(fc,pc,header,spec,topic,phase,background){
  const {w,h,top,panelHeight}=spec;
  fc.fillStyle=background;fc.fillRect(0,0,w,h);
- fc.drawImage(header,0,0,w,h);
+ fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality='high';fc.drawImage(header,0,0);
  draw(pc,w,panelHeight,topic,phase);
  fc.drawImage(pc.canvas,0,top);
 }
@@ -92,10 +101,10 @@ async function fullVideo(opts){
  if(!fmt)throw Error('เบราว์เซอร์นี้ไม่รองรับ H.264 MP4 โดยตรง · ลอง Safari หรือ Chrome รุ่นใหม่');
  const spec=fullVideoSpec(opts.width,opts.bottom,opts.fps),{w,h,panelHeight,fps}=spec;
  const duration=Math.max(1,Math.min(10,Number(opts.duration)||5)),background=opts.background==='green'?'#00FF00':'#FFFFFF';
- let full,panel,stream,recorder,interval,timeout;
+ let full,panel,stream,recorder,interval,timeout,header;
  try{
   if(opts.cancelled())throw Error('ยกเลิกแล้ว');
-  const header=await loadHeader(opts.headerSVG);
+  header=await nativeHeader(opts.headerAssets,w,h);
   if(opts.cancelled()||global.document.hidden)throw Error('ยกเลิกแล้ว');
   full=global.document.createElement('canvas');full.width=w;full.height=h;
   panel=global.document.createElement('canvas');panel.width=w;panel.height=panelHeight;
@@ -103,7 +112,8 @@ async function fullVideo(opts){
   if(!fc||!pc)throw Error('Canvas unavailable');
   drawFullFrame(fc,pc,header,spec,opts.topic,0,background);
   stream=full.captureStream(fps);
-  recorder=new global.MediaRecorder(stream,{mimeType:fmt.mime,videoBitsPerSecond:w===1080?8000000:w===720?4500000:2500000});
+  const track=stream.getVideoTracks()[0];if(track){try{track.contentHint='detail'}catch{}const actual=track.getSettings?.();if(actual?.width&&actual?.height&&(actual.width!==w||actual.height!==h))throw Error('Capture resolution mismatch: '+actual.width+' × '+actual.height)}
+  recorder=new global.MediaRecorder(stream,{mimeType:fmt.mime,videoBitsPerSecond:spec.bitrate});
   const chunks=[];
   return await new Promise((resolve,reject)=>{
    let done=false;
@@ -120,7 +130,7 @@ async function fullVideo(opts){
      const prefix=new Uint8Array(await blob.slice(0,16).arrayBuffer());
      if(prefix.length<12||String.fromCharCode(...prefix.slice(4,8))!=='ftyp')throw Error('ไฟล์ MP4 ไม่สมบูรณ์');
      if(opts.cancelled())throw Error('ยกเลิกแล้ว');
-     if(done)return;done=true;resolve(blob);
+     const actual=mp4Dimensions(new Uint8Array(await blob.arrayBuffer()));if(!actual)throw Error('ไม่สามารถตรวจสอบ Resolution ของ MP4 ได้');if(actual.w!==w||actual.h!==h)throw Error('MP4 ไม่ตรง Resolution: '+actual.w+' × '+actual.h+' px');if(opts.cancelled())throw Error('ยกเลิกแล้ว');if(done)return;done=true;resolve(blob);
     }catch(e){fail(e)}
    };
    recorder.start();const started=performance.now();
@@ -144,9 +154,9 @@ async function fullVideo(opts){
   clearInterval(interval);clearTimeout(timeout);
   if(recorder&&recorder.state!=='inactive')try{recorder.stop()}catch{}
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  if(full){full.width=1;full.height=1}if(panel){panel.width=1;panel.height=1}
+  if(full){full.width=1;full.height=1}if(panel){panel.width=1;panel.height=1}if(header){header.width=1;header.height=1}
  }
 }
 
-global.SCMotion=Object.freeze({themes,phaseAt,draw,dimensions,quantize,lzw,gifHeader,gifFrame,videoFormat,gif,video,fullSpec,fullQuantize,fullGifHeader,fullGifFrame,fullGif,mp4Format,fullVideoSpec,drawFullFrame,fullVideo});
+global.SCMotion=Object.freeze({themes,phaseAt,draw,dimensions,quantize,lzw,gifHeader,gifFrame,videoFormat,gif,video,fullSpec,fullQuantize,fullGifHeader,fullGifFrame,fullGif,mp4Format,fullVideoSpec,drawFullFrame,fullVideo,exportBitrate,headerRects,containedRect,mp4Dimensions,nativeHeader});
 })(typeof window!=='undefined'?window:globalThis);
