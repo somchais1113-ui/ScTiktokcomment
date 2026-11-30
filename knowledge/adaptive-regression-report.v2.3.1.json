@@ -29,5 +29,7 @@
       "source": "KL-05-006"
     }
   ],
-  "physical_iphone_tested": false
+  "physical_iphone_tested": false,
+  "mobile_viewport_mock_checks": 6,
+  "mobile_viewport_mock_status": "passed (simulated viewport, not device/browser visual test)"
 }
