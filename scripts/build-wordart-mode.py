@@ -4,6 +4,7 @@ layout and import lifecycle. No iframe, separate navigation or duplicate globals
 """
 from pathlib import Path
 import json, re
+from importlib.util import spec_from_file_location, module_from_spec
 root=Path(__file__).resolve().parents[1]
 source=(root/'wordart.html').read_text()
 css=source.split('<style>',1)[1].split('</style>',1)[0]
@@ -23,9 +24,13 @@ markup=markup.replace('<div class="mobile-nav"><button class="btn" id="mobileTex
 markup=markup.replace('<p class="hint" id="questionImportStatus"', '<button type="button" class="btn full" id="importSelected">ใช้คำถามที่เลือกจาก Comment</button><p class="hint" id="questionImportStatus"')
 markup=markup.replace('<div id="toast"', '<nav class="cover-view-tabs" aria-label="WordArt workspace"><button type="button" id="coverPreview" aria-pressed="false">Preview</button><button type="button" id="coverEdit" aria-pressed="true">Edit</button></nav><div id="toast"')
 # Inline events cannot share the global scope with app.js. Keep action names as data.
+spec=spec_from_file_location("upgrade_markup",root/"scripts/wordart-upgrade-markup.py")
+upgrade=module_from_spec(spec);spec.loader.exec_module(upgrade)
+markup=upgrade.upgrade_markup(markup)
 markup=re.sub(r'onclick="([^"]+)"',r'data-cover-action="\1"',markup)
 engine=source.split('<script>',1)[1].split('</script>',1)[0]
 engine=engine.replace("const $=id=>document.getElementById(id);","const $=id=>id==='exportBtn'?exportButton:id==='resetBtn'?resetButton:root.getElementById(id);")
+engine=engine.replace('const fontSpec=', 'let fontSpec=')
 engine=engine.replace('document.getElementById(', '$(').replace('document.querySelectorAll(', 'root.querySelectorAll(')
 # Do not navigate or use URL fragments; the text is passed by the controller.
 start=engine.index('function importCommentQuestion(){')
@@ -33,7 +38,7 @@ end=engine.index('function init(){', start)
 engine=engine[:start]+'''function importCommentQuestion(raw){
   const value=String(raw??'').trim().slice(0,500).replace(/[\\uD800-\\uDBFF]$/,'');
   if(!value)return false;
-  state.headline=value;$('headline').value=value;
+  state.headline=value;$('headline').value=value;refreshLineEditor();
   const msg=$('questionImportStatus');msg.textContent='นำคำถามจาก Comment Studio มาแล้ว · แก้ไขได้โดยไม่กระทบต้นฉบับ';msg.hidden=false;
   scheduleRender();return true;
 }
@@ -45,8 +50,10 @@ engine=engine.replace('function scheduleRender(){if(renderPending)return;', 'fun
 # The reset handler should clear the import badge as the headline goes back to defaults.
 engine=engine.replace("state=defaults();state.subjectImg=img;syncAllControlsFromState();", "state=defaults();state.subjectImg=img;$('questionImportStatus').hidden=true;syncAllControlsFromState();")
 assert engine.rstrip().endswith('init();')
+engine=engine.rstrip()[:-len('init();')]+(root/'scripts/wordart-upgrade-engine.js').read_text()+'\ninit();\n'
 engine=engine.rstrip()[:-len('init();')]+'''
 init();
+initCreativeUpgrade();
 const actions={
   'applyFaceAwarePlacementOnly()':applyFaceAwarePlacementOnly,
   'runAutoLayout(false)':()=>runAutoLayout(false),

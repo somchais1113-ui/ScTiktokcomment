@@ -21,3 +21,8 @@ Base: V2.1.23 full package. Added 100 labels and 50 cropped photo illustration a
 
 ## Not tested
 Physical iPhone/Safari, live Vercel deployment, and offline PWA update after deployment. Existing workspace/position controls were not changed or independently re-tested in this update.
+
+## V2.6.6 Creative Upgrade
+- PASS Node canvas suite: 30 styles, 15 distinct creative PNG hashes, mixed line font and scale, 5 aspect ratios, existing material/backing/hook rendering, logo geometry and pixels, true transparent PNG alpha, exact custom solid color, each texture/overlay renderer, Hide Settings, mode retention, QA-independent PNG.
+- PASS legacy standalone V2.6.4 rendering suite, generated JavaScript syntax, diff check, static asset manifest builder.
+- Real browser/mobile Safari visual interaction remains manual verification: environment Chromium executable is missing. Fonts downloaded online depend on network availability; Thai embedded fallbacks remain.

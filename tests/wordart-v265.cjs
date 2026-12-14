@@ -5,9 +5,9 @@ const html=read('index.html'),generated=read('wordart-mode.js'),controller=read(
 assert(/id="multiMode"[^>]*>Compose<\/button><button[^>]*id="wordArtOpen"/.test(html));
 assert(!html.includes('target="_blank" rel="noopener noreferrer" title="สร้างหน้าปก'));
 assert(!html.includes('id="wordArtMobileOpen"'));
-assert(html.includes('id="wordArtWorkspace" hidden')&&html.includes('wordart-mode.js?v=2650'));
-for(const f of ['wordart-mode.js','wordart-controller.js','wordart-mode-fonts.css','app.js'])assert(sw.includes(f+'?v=2650'));
-assert(sw.includes('sc-comment-v2650'));
+assert(html.includes('id="wordArtWorkspace" hidden')&&html.includes('wordart-mode.js?v=2660'));
+for(const f of ['wordart-mode.js','wordart-controller.js','wordart-mode-fonts.css'])assert(sw.includes(f+'?v=2660'));assert(sw.includes('app.js?v=2650'));
+assert(sw.includes('sc-comment-v2660'));
 assert(!generated.includes('<iframe')&&!generated.includes('window.history')&&!controller.includes('window.open'));
 assert(app.includes("if(document.body.dataset.studioMode==='wordart')return;if(e.target.matches"));
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wordart-mode-'));
@@ -44,10 +44,11 @@ const title='#เทคนิคกราฟิก\nทำไมภาพ [300 D
 let selected=Object.freeze({kind:'comment',comment:title,username:'PRIVATE',photo:'PRIVATE'});
 const document={body,head,activeElement:null,getElementById:id=>nodes.get(id),querySelector:()=>workspace,createElement(tag){if(tag==='canvas')return createCanvas(1,1);const el=new El(tag);if(tag==='a')el.click=()=>downloads.push(el.download);return el},fonts:{ready:Promise.resolve(),load:async()=>[]}};
 const window={innerWidth:1440,addEventListener(){}};
-const context={console,window,document,Image,Option:class{constructor(text,value){this.text=text;this.value=value}},Intl,Math,URL,Date,Uint8ClampedArray,requestAnimationFrame:fn=>{frames.push(fn);return frames.length},setTimeout:()=>1,clearTimeout(){},confirm:()=>confirmResult,prompt:()=>null,alert:s=>{throw Error(s)},exportTarget:()=>selected};
+class TestImage extends Image{set src(v){super.src=typeof v==='string'&&v.startsWith('./')?fs.readFileSync(path.join(__dirname,'..',v)):v}get src(){return super.src}}
+const context={console,window,document,Image:TestImage,Option:class{constructor(text,value){this.text=text;this.value=value}},Intl,Math,URL,Date,Uint8ClampedArray,requestAnimationFrame:fn=>{frames.push(fn);return frames.length},setTimeout:()=>1,clearTimeout(){},confirm:()=>confirmResult,prompt:()=>null,alert:s=>{throw Error(s)},exportTarget:()=>selected};
 vm.createContext(context);
 // Instrument only the test VM to inspect actual generated engine state, not production code.
-const instrumented=generated.replace('return {importCommentQuestion,refresh(){fitPreview();scheduleRender()}};', 'return {importCommentQuestion,refresh(){fitPreview();scheduleRender()},test:{getState:()=>state,renderClean,render,runAutoLayout,analyzeSubjectGeometry,fixReadability,styles,getDimensions,assetLibrary}};');
+const instrumented=generated.replace('return {importCommentQuestion,refresh(){fitPreview();scheduleRender()}};', 'return {importCommentQuestion,refresh(){fitPreview();scheduleRender()},test:{getState:()=>state,renderClean,render,runAutoLayout,analyzeSubjectGeometry,fixReadability,styles,getDimensions,assetLibrary,bgPresets,creativeProfiles,textureKinds,extraOverlays,logoRect,calculateLayout,changeLogo,showToast}};');
 assert.notEqual(instrumented,generated);
 vm.runInContext(instrumented,context);
 let mounted=0,instance;const mount=window.SCWordArtMount;window.SCWordArtMount=(...a)=>{mounted++;return instance=mount(...a)};
@@ -55,7 +56,7 @@ vm.runInContext(controller,context);
 const $=id=>shadow.getElementById(id);
 (async()=>{
  nodes.get('wordArtOpen').click();assert.equal(mounted,1);assert.equal(host.hidden,false);assert.equal(workspace.inert,true);assert.equal(body.dataset.studioMode,'wordart');
- assert.equal($('headline').value,title);assert.equal($('fontSelect').children.length,13);assert.equal($('styleSelect').children.length,15);
+ assert.equal($('headline').value,title);assert.equal($('fontSelect').children.length,13);assert.equal($('styleSelect').children.length,30);
  assert.equal(nodes.get('wordArtExport').hidden,false);assert.equal(nodes.get('wordArtReset').hidden,false);
  assert.equal(nodes.get('multiMode').classList.contains('active'),false);
  assert(!String($('headline').value).includes('PRIVATE'));
@@ -67,6 +68,21 @@ const $=id=>shadow.getElementById(id);
  selected={kind:'comment',comment:'ก'.repeat(499)+'😃'};$('importSelected').click();assert.equal($('headline').value,'ก'.repeat(499));selected=null;$('importSelected').click();assert.equal($('headline').value,'ก'.repeat(499));
  assert.equal(document.getElementById('headline'),undefined);
  const s=instance.test.getState();s.headline=title;
+ // Transparent preview and PNG must share actual alpha, not a baked checkerboard.
+ assert.equal(Object.keys(instance.test.styles).length,30);assert(Object.keys(instance.test.bgPresets).length>=30);
+ s.bgPreset='transparent';s.subjectImg=null;s.logoMode='none';s.headline='';s.overlay='light-leak';s.texture='halftone';
+ let transparent=instance.test.renderClean();assert.equal(transparent.getContext('2d').getImageData(0,0,1,1).data[3],0);
+ assert.equal(transparent.getContext('2d').getImageData(100,100,1,1).data[3],0);
+ s.headline=title;s.styleId='editorial-mix';s.textY=60;const l=instance.test.calculateLayout(transparent.getContext('2d'),1080,1920);
+ assert(l.metrics.length>1&&l.metrics.some(x=>x.font!==s.font)&&new Set(l.metrics.map(x=>x.size)).size>1);
+ const pngs=new Set();for(const id of Object.keys(instance.test.creativeProfiles)){s.styleId=id;pngs.add(require('crypto').createHash('sha256').update(instance.test.renderClean().toBuffer('image/png')).digest('hex'))}assert.equal(pngs.size,15);
+ const logo=new Image();logo.src=fs.readFileSync(path.join(__dirname,'../standard-logo.png'));await logo.decode();s.logoImg=logo;s.logoMode='qa';s.logoVisible=true;
+ const r=instance.test.logoRect(1080,1920);assert(r.y<192&&r.w<=1080*.32&&r.h>0);let out=instance.test.renderClean();assert(out.getContext('2d').getImageData(Math.floor(r.x+r.w/2),Math.floor(r.y+r.h/2),1,1).data[3]>0);
+ s.logoVisible=false;assert.equal(instance.test.logoRect(1080,1920),null);
+ $('hideSettings').click();assert.equal(host.dataset.settingsHidden,'true');$('hideSettings').click();assert.equal(host.dataset.settingsHidden,'false');
+ s.bgPreset='custom-solid';s.tint='#336699';s.texture='none';s.overlay='none';s.headline='';out=instance.test.renderClean();assert.deepEqual(Array.from(out.getContext('2d').getImageData(10,900,1,1).data),[51,102,153,255]);
+ s.ratio='free';s.customW=360;s.customH=640;s.headline=title;for(const kind of instance.test.textureKinds){s.texture=kind;instance.test.renderClean()}for(const kind of instance.test.extraOverlays){s.overlay=kind;instance.test.renderClean()}
+ s.ratio='9:16';s.bgPreset='midnight-blue';s.texture='none';s.overlay='spotlight';s.styleId='thumbnail-gold';s.logoVisible=true;
  const subject=new Image();subject.src=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="500"><circle cx="150" cy="85" r="65" fill="#f2b792"/><rect x="45" y="160" width="210" height="340" rx="40" fill="#1a4d85"/></svg>');await subject.decode();s.subjectImg=subject;
  const geo=instance.test.analyzeSubjectGeometry(...instance.test.getDimensions());assert(geo&&geo.headBox.top<geo.headBox.bottom);
  for(const r of ['9:16','16:9','4:5','1:1','free']){s.ratio=r;s.customW=640;s.customH=880;const c=instance.test.renderClean(),d=instance.test.getDimensions();assert.equal(c.width,d[0]);assert.equal(c.height,d[1])}
@@ -84,5 +100,5 @@ const $=id=>shadow.getElementById(id);
  await nodes.get('wordArtExport').click();assert(downloads.some(name=>name.startsWith('SCWORK_WordArt_1080x1920')));
  nodes.get('wordArtReset').click();assert.equal(instance.test.getState().ratio,'9:16');assert.equal($('questionImportStatus').hidden,true);
  nodes.get('multiMode').click();assert.equal(body.dataset.studioMode,'comment');assert.equal(appModeClicks,2);
- console.log('PASS single-page mode, one mount, isolated scope, mode/state retention, shared reset/export, mobile Preview/Edit, optional explicit import, 5 ratios, Remix, 15 styles, 5 materials, backing, viral effects, QA-independent PNG');
+ console.log('PASS single-page mode, one mount, isolated scope, mode/state retention, shared reset/export, mobile Preview/Edit, optional explicit import, 5 ratios, Remix, 30 styles, 5 materials, backing, viral effects, QA-independent PNG');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.rmSync(dir,{recursive:true,force:true}));

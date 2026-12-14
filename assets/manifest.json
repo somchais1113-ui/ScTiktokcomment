@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "logos": [
+    {
+      "name": "scwork-master",
+      "folder": "ทั่วไป",
+      "src": "./assets/logos/scwork-master.jpg"
+    }
+  ],
+  "subjects": [],
+  "backgrounds": [],
+  "textures": [],
+  "overlays": [],
+  "fonts": []
+}
