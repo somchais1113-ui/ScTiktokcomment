@@ -5,9 +5,9 @@ const html=read('index.html'),generated=read('wordart-mode.js'),controller=read(
 assert(/id="multiMode"[^>]*>Compose<\/button><button[^>]*id="wordArtOpen"/.test(html));
 assert(!html.includes('target="_blank" rel="noopener noreferrer" title="สร้างหน้าปก'));
 assert(!html.includes('id="wordArtMobileOpen"'));
-assert(html.includes('id="wordArtWorkspace" hidden')&&html.includes('wordart-mode.js?v=2670'));
-for(const f of ['wordart-mode.js','wordart-controller.js','wordart-mode-fonts.css'])assert(sw.includes(f+'?v=2670'));assert(sw.includes('app.js?v=2650'));
-assert(sw.includes('sc-comment-v2670'));
+assert(html.includes('id="wordArtWorkspace" hidden')&&html.includes('wordart-mode.js?v=2680'));
+for(const f of ['wordart-mode.js','wordart-controller.js','wordart-mode-fonts.css'])assert(sw.includes(f+'?v=2680'));assert(sw.includes('app.js?v=2650'));
+assert(sw.includes('sc-comment-v2680'));
 assert(!generated.includes('<iframe')&&!generated.includes('window.history')&&!controller.includes('window.open'));
 assert(app.includes("if(document.body.dataset.studioMode==='wordart')return;if(e.target.matches"));
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wordart-mode-'));
@@ -48,7 +48,7 @@ class TestImage extends Image{set src(v){super.src=typeof v==='string'&&v.starts
 const context={console,window,document,fetch:async()=>({ok:true,json:async()=>JSON.parse(read("assets/manifest.json"))}),Image:TestImage,Option:class{constructor(text,value){this.text=text;this.value=value}},Intl,Math,URL,Date,Uint8ClampedArray,requestAnimationFrame:fn=>{frames.push(fn);return frames.length},setTimeout:()=>1,clearTimeout(){},confirm:()=>confirmResult,prompt:()=>null,alert:s=>{throw Error(s)},exportTarget:()=>selected};
 vm.createContext(context);
 // Instrument only the test VM to inspect actual generated engine state, not production code.
-const instrumented=generated.replace('return {importCommentQuestion,refresh(){fitPreview();scheduleRender()}};', 'return {importCommentQuestion,refresh(){fitPreview();scheduleRender()},test:{getState:()=>state,renderClean,render,runAutoLayout,analyzeSubjectGeometry,fixReadability,styles,getDimensions,assetLibrary,bgPresets,creativeProfiles,textureKinds,extraOverlays,logoRect,calculateLayout,changeLogo,showToast,tonePresets,applyTone,selectAssetItem,ensureSubjectReady,renderAssetGrid}};');
+const instrumented=generated.replace('return {importCommentQuestion,refresh(){fitPreview();scheduleRender()}};', 'return {importCommentQuestion,refresh(){fitPreview();scheduleRender()},test:{getState:()=>state,renderClean,render,runAutoLayout,analyzeSubjectGeometry,fixReadability,styles,getDimensions,assetLibrary,bgPresets,creativeProfiles,textureKinds,extraOverlays,logoRect,calculateLayout,changeLogo,showToast,tonePresets,applyTone,selectAssetItem,ensureSubjectReady,renderAssetGrid,addPermanentBgObject,renderBgObjectGrid,selectBgObject,clearBgObject,objectRect,startCoverDrag,moveCoverDrag,endCoverDrag,changeLayerScale,ensureCoverAssetsReady}};');
 assert.notEqual(instrumented,generated);
 vm.runInContext(instrumented,context);
 let mounted=0,instance;const mount=window.SCWordArtMount;window.SCWordArtMount=(...a)=>{mounted++;return instance=mount(...a)};
@@ -60,17 +60,17 @@ const $=id=>shadow.getElementById(id);
  assert.equal(instance.test.getState().bgPreset,'transparent');
  assert(!/<details\b[^>]*\sopen[\s>]/.test(JSON.parse(generated.split('root.innerHTML=')[1].split(';\n')[0])));
  const markup=JSON.parse(generated.split('root.innerHTML=')[1].split(';\n')[0]);
- assert(markup.indexOf('Subject Library')<markup.indexOf('<summary>ฉากหลัง'));
- assert(markup.includes('สุ่มปก')&&!markup.includes('สุ่มสไตล์ใหม่'));
+ assert(markup.indexOf('Subject Library')<markup.indexOf('<summary>BG-Preset'));
+ assert(markup.indexOf('<summary>BG-Preset')<markup.indexOf('<summary>BG-Obj'));assert(html.includes('>Cover</button>'));assert(markup.includes('สุ่มปก')&&!markup.includes('สุ่มสไตล์ใหม่'));
  assert.equal($('toneSwatches').children.length,13);assert.equal(instance.test.tonePresets.length,12);
  const ts=instance.test.getState();const style=ts.styleId;for(let i=0;i<12;i++){instance.test.applyTone(i);assert.equal(ts.bgPreset,'transparent');assert.equal(ts.styleId,style);assert.equal(ts.toneId,i);assert(ts.useCustomPalette)}
  $('toneIntensity').value=0;$('toneIntensity').dispatch('input');assert.equal(ts.useCustomPalette,false);
  instance.test.applyTone(-1);assert.equal(ts.toneId,-1);assert.equal(ts.bgPreset,'transparent');
  // Allow the manifest promise to resolve, inspect all user-uploaded images without eager full decode.
  await new Promise(setImmediate);
- assert.equal(instance.test.assetLibrary.folders.length,1);const folder=instance.test.assetLibrary.folders[0];assert.equal(folder.name,'Somchai');assert.equal(folder.items.length,36);
+ assert.equal(instance.test.assetLibrary.folders.length,1);const folder=instance.test.assetLibrary.folders[0];assert.equal(folder.name,'Somchai');const manifestCount=JSON.parse(read("assets/manifest.json")).subjects.filter(x=>x.folder.split("/")[0].toLowerCase()==="somchai").length;assert.equal(folder.items.length,manifestCount);assert(manifestCount>=36);
  assert(folder.items.every(i=>i.permanent&&i.thumb.includes('wordart-thumbs/')&&i.src.includes('/somchai/')));
- assert.equal($('assetGrid').children.length,36);
+ assert.equal($('assetGrid').children.length,manifestCount);
  const grid=$('assetGrid').children.slice();assert(grid.every(b=>b.children[0].loading==='lazy'&&b.children[0].decoding==='async'));
  await instance.test.selectAssetItem(folder.items[0]);await instance.test.ensureSubjectReady();assert(instance.test.getState().subjectImg.naturalWidth>320);assert.equal($('assetGrid').children[0],grid[0]);
  $('clearSubject').click();assert.equal(instance.test.getState().subjectImg,null);
@@ -101,6 +101,28 @@ const $=id=>shadow.getElementById(id);
  s.ratio='free';s.customW=360;s.customH=640;s.headline=title;for(const kind of instance.test.textureKinds){s.texture=kind;instance.test.renderClean()}for(const kind of instance.test.extraOverlays){s.overlay=kind;instance.test.renderClean()}
  s.ratio='9:16';s.bgPreset='midnight-blue';s.texture='none';s.overlay='spotlight';s.styleId='thumbnail-gold';s.logoVisible=true;
  const subject=new Image();subject.src=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="500"><circle cx="150" cy="85" r="65" fill="#f2b792"/><rect x="45" y="160" width="210" height="340" rx="40" fill="#1a4d85"/></svg>');await subject.decode();s.subjectImg=subject;
+ // A transparent BG object is independent of BG-Preset and is composited behind the person.
+ const fixture=createCanvas(80,80);const fc=fixture.getContext('2d');fc.fillStyle='#fa4f20';fc.fillRect(8,8,64,64);
+ const objSrc='data:image/png;base64,'+fixture.toBuffer('image/png').toString('base64');
+ const objItem={id:'test-bgobj',name:'fixture',src:objSrc};
+ await instance.test.selectBgObject(objItem);await instance.test.ensureCoverAssetsReady();
+ s.ratio='free';s.customW=400;s.customH=400;s.bgPreset='transparent';s.bgObjX=22;s.bgObjY=25;s.bgObjScale=40;s.bgObjOpacity=100;s.headline='';s.logoVisible=false;s.subjectImg=null;
+ let bgCanvas=instance.test.renderClean();const rect=instance.test.objectRect(400,400);
+ assert.equal(bgCanvas.getContext('2d').getImageData(399,399,1,1).data[3],0);
+ const pixel=bgCanvas.getContext('2d').getImageData(Math.round(rect.x+rect.w/2),Math.round(rect.y+rect.h/2),1,1).data;
+ assert(pixel[0]>230&&pixel[3]===255);
+ s.bgObjOpacity=50;assert(instance.test.renderClean().getContext('2d').getImageData(Math.round(rect.x+rect.w/2),Math.round(rect.y+rect.h/2),1,1).data[3]<140);
+ // Pointer deltas mapped from displayed preview to canvas percentages, not full-resolution pixels.
+ const preview=$('mainCanvas');preview.getBoundingClientRect=()=>({left:10,top:20,width:200,height:200});
+ $('dragObject').click();const objX=s.bgObjX,objY=s.bgObjY;
+ const event=(x,y)=>({clientX:x,clientY:y,pointerId:7,button:0,pointerType:'touch',preventDefault(){}});
+ instance.test.startCoverDrag(event(10+objX*2,20+objY*2));instance.test.moveCoverDrag(event(10+objX*2+20,20+objY*2-10));instance.test.endCoverDrag(event(0,0));
+ assert.equal(s.bgObjX,objX+10);assert.equal(s.bgObjY,objY-5);
+ const oldScale=s.bgObjScale;instance.test.changeLayerScale(5);assert.equal(s.bgObjScale,oldScale+5);
+ s.subjectImg=subject;s.subjectX=50;s.subjectY=50;$('dragPerson').click();
+ instance.test.startCoverDrag(event(110,120));instance.test.moveCoverDrag(event(90,140));instance.test.endCoverDrag(event(0,0));assert.equal(s.subjectX,40);assert.equal(s.subjectY,60);
+ $('clearBgObj').click();assert.equal(s.bgObjImg,null);assert.equal(s.bgPreset,'transparent');
+ s.ratio='9:16';s.bgPreset='midnight-blue';s.headline=title;s.logoVisible=true;
  const geo=instance.test.analyzeSubjectGeometry(...instance.test.getDimensions());assert(geo&&geo.headBox.top<geo.headBox.bottom);
  for(const r of ['9:16','16:9','4:5','1:1','free']){s.ratio=r;s.customW=640;s.customH=880;const c=instance.test.renderClean(),d=instance.test.getDimensions();assert.equal(c.width,d[0]);assert.equal(c.height,d[1])}
  s.ratio='free';s.customW=540;s.customH=960;s.autoMood='knowledge';
@@ -114,7 +136,7 @@ const $=id=>shadow.getElementById(id);
  s.ratio='9:16';s.edgeCheck=s.squint=s.showSafeZone=s.showFaceHud=false;const clean=instance.test.renderClean().toBuffer('image/png');
  s.edgeCheck=s.squint=s.showSafeZone=s.showFaceHud=true;const qa=instance.test.renderClean().toBuffer('image/png');assert(clean.equals(qa));assert.equal(qa.readUInt32BE(16),1080);assert.equal(qa.readUInt32BE(20),1920);
  // Shared header export uses the cover engine, including the clean PNG path.
- await nodes.get('wordArtExport').click();assert(downloads.some(name=>name.startsWith('SCWORK_WordArt_1080x1920')));
+ await nodes.get('wordArtExport').click();assert(downloads.some(name=>name.startsWith('SCWORK_Cover_1080x1920')));
  nodes.get('wordArtReset').click();assert.equal(instance.test.getState().ratio,'9:16');assert.equal(instance.test.getState().bgPreset,'transparent');assert.equal(instance.test.getState().toneId,-1);assert.equal($('questionImportStatus').hidden,true);
  nodes.get('multiMode').click();assert.equal(body.dataset.studioMode,'comment');assert.equal(appModeClicks,2);
  console.log('PASS single-page mode, one mount, isolated scope, mode/state retention, shared reset/export, mobile Preview/Edit, optional explicit import, 5 ratios, Remix, 30 styles, 5 materials, backing, viral effects, QA-independent PNG');

@@ -228,5 +228,6 @@
   "backgrounds": [],
   "textures": [],
   "overlays": [],
-  "fonts": []
+  "fonts": [],
+  "bg-obj": []
 }

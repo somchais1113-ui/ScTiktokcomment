@@ -112,3 +112,22 @@ input[type=range],input[type=checkbox]{accent-color:var(--blue)}
  #assetGrid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:48dvh}
 }
 @media(max-width:360px){.tone-swatches{grid-template-columns:repeat(6,minmax(0,1fr))}#assetGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* V2.6.8 direct canvas manipulation, same on mouse and touch. */
+#bgObjGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:300px;overflow:auto;overscroll-behavior:contain;margin-bottom:8px}
+#bgObjGrid .asset{min-width:0;padding:4px;border-radius:7px}
+#bgObjGrid .asset img{width:100%;height:auto;aspect-ratio:5/6;object-fit:contain;display:block}
+#bgObjGrid .asset span{display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+#bgObjGrid>.hint{grid-column:1/-1}
+.drag-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:var(--panel);padding:5px 10px;border-top:1px solid var(--line);font-size:12px;flex:none}
+.drag-toolbar[hidden]{display:none!important}
+.drag-label{color:var(--muted)}
+.drag-targets,.drag-size{display:flex;gap:4px}
+.drag-toolbar .btn{min-height:32px;padding:4px 10px}
+.drag-toolbar .btn[aria-pressed=true]{background:var(--active);color:var(--activeText);border-color:var(--blue)}
+.drag-size .btn{width:34px;font-size:17px;line-height:1}
+#mainCanvas.draggable-cover{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#mainCanvas.cover-dragging{cursor:grabbing}
+@media(max-width:1050px),(max-width:1366px) and (pointer:coarse){
+ .drag-toolbar{padding:4px 8px;gap:5px}.drag-toolbar .btn{min-height:36px}.drag-size .btn{width:36px}
+ #bgObjGrid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:42dvh}
+}

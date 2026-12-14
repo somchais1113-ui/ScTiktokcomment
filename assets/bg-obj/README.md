@@ -1,0 +1,2 @@
+# BG-Obj — Cover background object library
+Place PNG, WebP (alpha), JPG or AVIF images here. Subfolders are supported. Transparent PNG/WebP recommended. The editor uses one independent background object behind the person; the BG-Preset can remain transparent. The build indexes the files and generates small WebP thumbnails automatically. Do not store private media here; deployed assets are website-accessible.

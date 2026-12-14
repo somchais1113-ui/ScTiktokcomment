@@ -22,7 +22,7 @@
     if(cover)for(const button of modeButtons)button.classList.remove('active');
   }
   function addFontStyles(){
-    const link=document.createElement('link');link.rel='stylesheet';link.href='./wordart-mode-fonts.css?v=2660';
+    const link=document.createElement('link');link.rel='stylesheet';link.href='./wordart-mode-fonts.css?v=2680';
     link.onload=()=>Promise.allSettled(['Studio Sans','Studio Looped','Studio Serif'].map(f=>document.fonts.load('700 48px "'+f+'"','ภาษาไทย'))).then(()=>instance?.refresh());
     document.head.append(link);
   }
@@ -44,7 +44,7 @@
       console.error('WordArt mode initialization failed',error);
       setMode(false);previous.classList.add('active');
       modeButton.disabled=true;
-      alert('เปิด WordArt ไม่สำเร็จ กรุณารีเฟรชเพื่อโหลดเวอร์ชันล่าสุด');
+      alert('เปิด Cover ไม่สำเร็จ กรุณารีเฟรชเพื่อโหลดเวอร์ชันล่าสุด');
     }
   }
   modeButton.addEventListener('click',open);
