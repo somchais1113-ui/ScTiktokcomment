@@ -1,3 +1,9 @@
+# V2.6.4 — WordArt Cover Studio
+
+- Add SCWORK WordArt Studio as an isolated same-origin page (desktop WordArt and mobile WordArt Studio · ปกคลิป). Opens in a new tab to preserve the current unsaved composition; the selected or first comment text is copied as an editable headline, without username, avatar or project data. A URL fragment is cleared after import. Original Comment, Caption, Visual, Shuffle, and motion/export modules remain unchanged.
+- Includes Thai word wrapping, hashtag badge and bracket highlights, silhouette-based face-aware placement, Remix, 15 WordArt presets, 13 optional online fonts with 3 embedded offline Thai fallback families, 5 material choices, backing strips, local subject library, Anti-Fringe, Edge Rim Light, reference palette, VS/Blur/Zoom, five aspect ratios and isolated QA/PNG render paths. Subject library is session-local. Face zone is a heuristic for transparent/cutout images, not ML face detection. No photo/media upload.
+- Service worker v2640 caches the self-contained WordArt page and launcher. Source and Canvas tests: see tests/wordart-v264.cjs and TEST_REPORT.md. Physical iOS/Safari and real browser interaction remain pending.
+
 # V2.6.3 — Visual Question Identity Shuffle
 
 - Visual Overlay now offers Original SCWORK, Shuffle Name (initial avatar), and Shuffle Name + Avatar (existing mock identity library, initial fallback if photo cannot load). Random selection is explicitly labeled as a fictional name in the card. Press Shuffle to change identity; name and avatar are stable across pages, topics, static and motion exports until changed. Opening a new Visual Studio session starts in original mode. No mutation of source question or composition; Sync Question and fixed header bounds unchanged. Added name row may reduce fitted card size for long names/questions. Browser rendering and device tests pending. Cache v2630.
