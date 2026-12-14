@@ -92,3 +92,22 @@ def quick_workflow(markup):
     markup=markup.replace('<div class="layout">',qa+'<div class="layout">',1)
     markup=markup.replace('ข้อความ / สไตล์','ข้อความ / สไตล์').replace('ภาพ / ลูกเล่น','เพิ่มคน / ฉากหลัง')
     return markup
+
+def cover_objects(markup):
+    # Keep the current photo backgrounds as full-canvas BG-Preset. BG-Obj is an independent transparent layer.
+    markup=markup.replace('<summary>ฉากหลัง</summary>','<summary>BG-Preset</summary>')
+    markup=markup.replace('>Background preset</label>','>BG-Preset</label>')
+    markup=markup.replace('ปรับสไตล์ WordArt','ปรับสไตล์ Cover').replace('WordArt · 30 สไตล์','Cover · 30 สไตล์')
+    obj='''<details class="cover-settings" id="bgObjPanel"><summary>BG-Obj <span id="bgObjCount" class="subject-count"></span></summary><div class="cover-panel-body"><div id="bgObjGrid" class="assetgrid" aria-label="คลัง BG-Obj"></div><p id="bgObjStatus" class="hint" role="status" hidden></p><div class="btn-row"><button type="button" class="btn" id="addBgObj">+ BG-Obj</button><button type="button" class="btn" id="clearBgObj">ซ่อน BG-Obj</button></div><input type="file" id="bgObjFile" accept="image/png,image/jpeg,image/webp,image/avif" multiple hidden><div id="bgObjSliders"></div><p class="hint">คลังถาวร: assets/bg-obj/ · ใช้ PNG หรือ WebP พื้นใสเพื่อคงความโปร่งใส</p></div></details>'''
+    # Insert after the entire BG-Preset accordion, before the next right-hand panel.
+    start=markup.index('<summary>BG-Preset</summary>')
+    a=markup.rfind('<details',0,start);depth=0
+    for t in re.finditer(r'<(/?)details\b[^>]*>',markup[a:]):
+        depth+=-1 if t[1] else 1
+        if depth==0:
+            end=a+t.end()
+            markup=markup[:end]+obj+markup[end:];break
+    drag='''<div class="drag-toolbar" id="dragToolbar" hidden><span class="drag-label">ลากบนภาพ:</span><div class="drag-targets"><button type="button" class="btn" id="dragPerson" aria-pressed="true">คน</button><button type="button" class="btn" id="dragObject" aria-pressed="false">BG-Obj</button></div><div class="drag-size"><button type="button" class="btn" id="dragSmaller" aria-label="ลดขนาด Layer">−</button><button type="button" class="btn" id="dragLarger" aria-label="เพิ่มขนาด Layer">+</button></div></div>'''
+    markup=markup.replace('<div class="preview-options">',drag+'<div class="preview-options">',1)
+    markup=markup.replace('aria-label="ตัวอย่างหน้าปก"','aria-label="ตัวอย่างหน้าปก ลากเพื่อย้าย Layer ที่เลือก" tabindex="0"')
+    return markup

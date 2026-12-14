@@ -314,3 +314,9 @@ Native WordArt mode only; Single/Compose, Caption, Visual Studio, identity shuff
 - Native mode only shows the Somchai permanent library; images uploaded in-browser are added to the same temporary library and do not modify GitHub. The sample poses and other folders are retained in source, but hidden in native mode.
 - 12 compact circular color palette presets with intensity and original/reset. Applies to editable typography and background palette while keeping Transparent unchanged. Reference Style Cloner is in the folded color settings.
 - Vercel builds 320 px alpha WebP thumbnails using Sharp. For local static hosting install dependencies (`npm install`) then run `node scripts/build-wordart-assets.cjs`; thumbnails are generated into `assets/wordart-thumbs/` and intentionally ignored in Git. Original transparent PNGs are untouched and used for output.
+
+### V2.6.8 — Cover Direct Move
+- WordArt mode is now labeled Cover; shared mode and export buttons use stable sizes, and browser tab title matches the release.
+- BG-Preset covers the full canvas (including Transparent); BG-Obj is a separate single image layer drawn behind the subject, with scale, position and opacity. Transparent remains transparent outside the object. Upload from the editor or add permanent files to assets/bg-obj/. Its asset manifest and WebP thumbnail are generated on deployment.
+- In Preview, select คน or BG-Obj, drag the chosen layer within the artwork (mouse/touch), or scale it using − / +. Arrow keys also move the focused canvas layer; Shift+Arrow moves by 5%. Sliders update in Edit without an extra mode switch.
+- Export waits for the selected original subject and object, not thumbnails. Guide overlays and controls are not exported.

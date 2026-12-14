@@ -33,3 +33,8 @@ Physical iPhone/Safari, live Vercel deployment, and offline PWA update after dep
 - Asset builder: 36 original transparent PNGs (~302 MiB) retained unchanged; 36 RGBA WebP thumbnails <=320 px, 480 KiB total. Original files load only on selection, in-memory cache limited to 3 decoded source images; cached immutable thumbnails use cache-first service-worker policy.
 - Color dots apply a palette to editable typography, badge, color/texture/overlay controls (not a destructive filter on personal photos). Reference upload remains available.
 - Real browser layout and device-specific performance still require physical/interactive verification; the local Chromium launcher lacks the executable.
+
+## V2.6.8 Cover / BG-Obj / Direct Move
+- PASS native regression suite: independent BG-Preset/BG-Obj, transparent alpha with BG-Obj, opacity, background object and person dragging by normalized preview coordinates (touch-pointer simulation), X/Y slider synchronization, quick scale controls, original PNG readiness guard, all existing 30 styles and export.
+- PASS asset builder with temporary transparent PNG in assets/bg-obj/ (manifest entry + 320px thumbnail; test original and derivative removed afterward); legacy standalone rendering suite, generated ID uniqueness, syntax, git diff checks.
+- Header mode button sizes are fixed equally at every breakpoint. Internal WordArt IDs remain unchanged to preserve state/module compatibility.
