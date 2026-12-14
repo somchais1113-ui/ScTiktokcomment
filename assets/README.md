@@ -6,3 +6,5 @@ Add PNG, JPG/JPEG, WebP, GIF or AVIF images to the indicated folders. Subfolders
 - textures/, overlays/ : image layers
 - fonts/ : licensed WOFF2, WOFF, TTF or OTF fonts
 Vercel runs `node scripts/build-wordart-assets.cjs` at build time. For local static hosting run that command after adding assets. The generated assets/manifest.json is the runtime index. Commit new assets to develop, then merge/deploy. Only the listed image/font file types are indexed; filenames are encoded as local URLs.
+
+V2.6.7 native WordArt shows only the Somchai folder (including its subfolders); original images remain in Git. The build generates content-hashed 320px alpha thumbnails under assets/wordart-thumbs/. Use npm install before running the manifest builder locally. Preview uses thumbnail images; export waits for the original file. Other folders are retained rather than deleted.

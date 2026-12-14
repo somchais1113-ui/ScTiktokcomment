@@ -70,3 +70,45 @@ input[type=range],input[type=checkbox]{accent-color:var(--blue)}
 @media(max-width:1050px),(max-width:1366px) and (pointer:coarse){#hideSettings{display:none}.cover-settings>summary{min-height:44px}}
 
 @media(max-width:1050px),(max-width:1366px) and (pointer:coarse){:host([data-settings-hidden=true][data-cover-view=edit][data-cover-edit=text]) .left,:host([data-settings-hidden=true][data-cover-view=edit][data-cover-edit=image]) .right{display:block}}
+/* V2.6.7: quick workflow */
+.quick-headline{margin-bottom:10px;padding:12px}
+.quick-headline .panel-title{font-size:14px;font-weight:750;color:var(--text)}
+.quick-headline #headline{min-height:96px}
+.quick-headline .btn-row{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:6px}
+.quick-headline .btn-row .btn{white-space:nowrap;min-width:0;font-size:12px;padding:8px 6px;justify-content:center}
+.quick-headline .btn-row .ico{width:14px;flex:0 0 14px}
+.quick-headline .advanced-controls{margin-bottom:0}
+.quick-headline .face-status-banner{font-weight:500}
+.cover-settings>summary{font-size:14px;min-height:44px}
+.cover-settings:not([open]){margin-bottom:7px}
+.cover-settings.panel{padding:0}
+.cover-settings>summary:focus-visible,.quick-quality>summary:focus-visible,.advanced-controls>summary:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:8px}
+.quick-topbar{position:relative;z-index:5;display:flex;justify-content:flex-end;align-items:center;padding:5px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.quick-quality{position:relative}
+.quick-quality>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--field);border-radius:7px;padding:6px 10px;font-size:12px;font-weight:700}
+.quick-quality>summary::-webkit-details-marker{display:none}
+.quick-quality>summary:after{content:'▾';color:var(--muted)}
+.quick-quality[open]>summary:after{content:'▴'}
+.quick-score{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--blue)}
+.quick-score-max{font-size:11px;color:var(--muted);margin-left:-5px}
+.quality-pop{position:absolute;right:0;top:calc(100% + 6px);width:min(280px,calc(100vw - 30px));z-index:12;box-shadow:0 10px 25px #0003;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.quality-pop .hint{color:var(--muted)}
+.tone-swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:4px 1px}
+.tone-dot{position:relative;aspect-ratio:1;width:100%;min-width:24px;max-width:32px;justify-self:center;border:1px solid #0002;border-radius:50%;padding:0;background:var(--field);cursor:pointer}
+.tone-dot[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:2px}
+.tone-none{background:linear-gradient(135deg,var(--field) 45%,#9CA3AF 46% 54%,var(--field) 55%)}
+.tone-info{display:flex;gap:4px;justify-content:space-between;align-items:center;margin:9px 0 2px;font-size:12px;color:var(--muted)}
+.tone-info #toneName{color:var(--text);font-weight:650}
+.subject-count{margin-left:auto;color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap}
+#assetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:350px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#assetGrid .asset{min-width:0;padding:4px;border-radius:7px}
+#assetGrid .asset img{width:100%;height:auto;aspect-ratio:5/6;object-fit:contain;display:block}
+#assetGrid .asset span{display:block;text-align:center;font-size:11px;white-space:nowrap}
+#assetGrid>.hint{grid-column:1/-1}
+#subjectLoadStatus{margin:5px 0;color:var(--status)}
+@media(max-width:1050px),(max-width:1366px) and (pointer:coarse){
+ .quick-topbar{padding:4px 12px}.quick-quality>summary{min-height:36px}
+ .tone-swatches{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.tone-dot{max-width:37px}
+ #assetGrid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:48dvh}
+}
+@media(max-width:360px){.tone-swatches{grid-template-columns:repeat(6,minmax(0,1fr))}#assetGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}

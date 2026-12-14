@@ -308,3 +308,9 @@ Native WordArt mode only; Single/Compose, Caption, Visual Studio, identity shuff
 - 38 background presets including solid, gradient, custom solid, transparent; separate 10 textures and 14 overlays, each with intensity, color and scale, and local or permanent image layers. Transparent mode omits background, tint, fade, texture and full-canvas overlay to retain alpha. Subject, logo, WordArt and enabled foreground hook elements remain. Checkerboard is preview-only.
 - Collapsible settings, advanced typography, desktop Hide Settings, existing mobile Preview/Edit.
 - Permanent asset folders are documented in [assets/README.md](assets/README.md). The Vercel build automatically indexes files. Local uploads remain session-local and never upload to GitHub. GitHub-backed assets are accessible from the deployed site, so only add photographs approved for public/site use.
+
+### V2.6.7 — WordArt Quick Workflow
+- Write the headline, choose WordArt or shuffle, choose a person, check readability and export. All setting accordions start closed; the text and primary actions stay visible. Subject Library appears above Background; Quality Check is fixed in the WordArt top bar.
+- Native mode only shows the Somchai permanent library; images uploaded in-browser are added to the same temporary library and do not modify GitHub. The sample poses and other folders are retained in source, but hidden in native mode.
+- 12 compact circular color palette presets with intensity and original/reset. Applies to editable typography and background palette while keeping Transparent unchanged. Reference Style Cloner is in the folded color settings.
+- Vercel builds 320 px alpha WebP thumbnails using Sharp. For local static hosting install dependencies (`npm install`) then run `node scripts/build-wordart-assets.cjs`; thumbnails are generated into `assets/wordart-thumbs/` and intentionally ignored in Git. Original transparent PNGs are untouched and used for output.

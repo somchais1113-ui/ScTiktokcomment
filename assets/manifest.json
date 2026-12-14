@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "logos": [
     {
       "name": "scwork-master",
@@ -7,7 +7,224 @@
       "src": "./assets/logos/scwork-master.jpg"
     }
   ],
-  "subjects": [],
+  "subjects": [
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf (1)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf%20(1).png",
+      "thumb": "./assets/wordart-thumbs/514ba73568d523073fc844af.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf (2)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf%20(2).png",
+      "thumb": "./assets/wordart-thumbs/d27b557c9625ca456120ed2e.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf (3)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf%20(3).png",
+      "thumb": "./assets/wordart-thumbs/2404ef48b86362d632ac9c24.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf (4)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf%20(4).png",
+      "thumb": "./assets/wordart-thumbs/1eb2c9b5a9c88a6ff56ca54a.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf (5)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf%20(5).png",
+      "thumb": "./assets/wordart-thumbs/5e3274bc86d8f5ebcd09b24e.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf (6)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf%20(6).png",
+      "thumb": "./assets/wordart-thumbs/00f932612507661bdb99b31c.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf (7)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf%20(7).png",
+      "thumb": "./assets/wordart-thumbs/83ab97d0a7f8e0e249f7efe0.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf (8)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf%20(8).png",
+      "thumb": "./assets/wordart-thumbs/5ba690e961ed81f890caee4a.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf (9)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf%20(9).png",
+      "thumb": "./assets/wordart-thumbs/65d1d8b7e15aa8ad3bcc1c6d.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_6rnftr6rnftr6rnf",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_6rnftr6rnftr6rnf.png",
+      "thumb": "./assets/wordart-thumbs/bb9ed0d475d7473e4ffef32c.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (1)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(1).png",
+      "thumb": "./assets/wordart-thumbs/f766466832cfbe03d2468073.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (2)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(2).png",
+      "thumb": "./assets/wordart-thumbs/6c0034d1089a21ef48a85b4b.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (3)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(3).png",
+      "thumb": "./assets/wordart-thumbs/5bfceaeb0046690c10d63e73.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (4)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(4).png",
+      "thumb": "./assets/wordart-thumbs/8dec58e7656edefbb86a520e.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (5)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(5).png",
+      "thumb": "./assets/wordart-thumbs/e3c0c0dbe36e42a830f5f015.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (6)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(6).png",
+      "thumb": "./assets/wordart-thumbs/308c0e4b1847c9866781ed1f.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (7)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(7).png",
+      "thumb": "./assets/wordart-thumbs/351ee9126176515846c24b3d.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (8)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(8).png",
+      "thumb": "./assets/wordart-thumbs/75f02f82ebbadb35bb31e42e.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (9)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(9).png",
+      "thumb": "./assets/wordart-thumbs/2614989fa82c695d217f6ca2.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706 (10)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706%20(10).png",
+      "thumb": "./assets/wordart-thumbs/9c600933e63fa896e2324fe5.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_q706gqq706gqq706",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_q706gqq706gqq706.png",
+      "thumb": "./assets/wordart-thumbs/8dec58e7656edefbb86a520e.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_tm2r19tm2r19tm2r (1)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_tm2r19tm2r19tm2r%20(1).png",
+      "thumb": "./assets/wordart-thumbs/3d22d3310c26d626fa485981.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_tm2r19tm2r19tm2r (2)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_tm2r19tm2r19tm2r%20(2).png",
+      "thumb": "./assets/wordart-thumbs/73883109febfa90b562e788e.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_tm2r19tm2r19tm2r (3)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_tm2r19tm2r19tm2r%20(3).png",
+      "thumb": "./assets/wordart-thumbs/0cc0906f414794279afadb97.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_tm2r19tm2r19tm2r (4)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_tm2r19tm2r19tm2r%20(4).png",
+      "thumb": "./assets/wordart-thumbs/2f3afa340b79ff3768c62057.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_tm2r19tm2r19tm2r",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_tm2r19tm2r19tm2r.png",
+      "thumb": "./assets/wordart-thumbs/2a1fa8412fc869765efd6e06.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl (1)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl%20(1).png",
+      "thumb": "./assets/wordart-thumbs/6a6fd669c3ea9ba0a80619a3.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl (2)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl%20(2).png",
+      "thumb": "./assets/wordart-thumbs/c606ce9a4176010e1c78c586.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl (3)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl%20(3).png",
+      "thumb": "./assets/wordart-thumbs/319475bf0dbe5a23839d3080.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl (4)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl%20(4).png",
+      "thumb": "./assets/wordart-thumbs/6640b708bb40351034f1dd1c.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl (5)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl%20(5).png",
+      "thumb": "./assets/wordart-thumbs/9f5da8d88580a192857c81ae.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl (6)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl%20(6).png",
+      "thumb": "./assets/wordart-thumbs/148986f072b475b3bf7a43e3.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl (7)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl%20(7).png",
+      "thumb": "./assets/wordart-thumbs/3c318a7417a34eec18dd8ef0.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl (8)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl%20(8).png",
+      "thumb": "./assets/wordart-thumbs/95da5711b6868bd050f74677.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl (9)",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl%20(9).png",
+      "thumb": "./assets/wordart-thumbs/ffc69993882073324c3e222d.webp"
+    },
+    {
+      "name": "Gemini_Generated_Image_ucfl59ucfl59ucfl",
+      "folder": "somchai",
+      "src": "./assets/subjects/somchai/Gemini_Generated_Image_ucfl59ucfl59ucfl.png",
+      "thumb": "./assets/wordart-thumbs/fd258a6a4f01293814bbc144.webp"
+    }
+  ],
   "backgrounds": [],
   "textures": [],
   "overlays": [],
