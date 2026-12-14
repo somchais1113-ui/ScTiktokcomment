@@ -299,3 +299,12 @@ The new icon is an original **SC** mark inspired by the energetic dual-color lay
 - 100 avatars (50 existing illustrations + 50 supplied photo illustrations). Photo pool is available for disclosed sample questions only; real-source Shuffle uses original illustrated avatars.
 - Sample questions and substituted identities are visibly identified in the rendered card and exports. No age-based matching is used.
 - Other editor controls unchanged.
+
+## V2.6.6 — WordArt Creative Upgrade
+
+Native WordArt mode only; Single/Compose, Caption, Visual Studio, identity shuffle and standalone legacy route remain unchanged.
+- Logo System defaults to smaller centered Q&A; choose Go!!, Printing Solutions, local upload, or none. Size/X/Y/opacity and visibility are independently adjustable. Master artwork uses the supplied JPEG with background removal at render time; the two program logos reuse the existing transparent PNGs.
+- 30 typography presets (15 retained + 15 creative layouts); dynamic line size, alignment, font pairing, emphasis and decoration. Optional per-line font/scale/italic overrides, with automatic fallback fonts. Creative styles may split a single long line at Thai word boundaries, and explicit newlines are preserved.
+- 38 background presets including solid, gradient, custom solid, transparent; separate 10 textures and 14 overlays, each with intensity, color and scale, and local or permanent image layers. Transparent mode omits background, tint, fade, texture and full-canvas overlay to retain alpha. Subject, logo, WordArt and enabled foreground hook elements remain. Checkerboard is preview-only.
+- Collapsible settings, advanced typography, desktop Hide Settings, existing mobile Preview/Edit.
+- Permanent asset folders are documented in [assets/README.md](assets/README.md). The Vercel build automatically indexes files. Local uploads remain session-local and never upload to GitHub. GitHub-backed assets are accessible from the deployed site, so only add photographs approved for public/site use.

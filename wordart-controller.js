@@ -22,7 +22,7 @@
     if(cover)for(const button of modeButtons)button.classList.remove('active');
   }
   function addFontStyles(){
-    const link=document.createElement('link');link.rel='stylesheet';link.href='./wordart-mode-fonts.css?v=2650';
+    const link=document.createElement('link');link.rel='stylesheet';link.href='./wordart-mode-fonts.css?v=2660';
     link.onload=()=>Promise.allSettled(['Studio Sans','Studio Looped','Studio Serif'].map(f=>document.fonts.load('700 48px "'+f+'"','ภาษาไทย'))).then(()=>instance?.refresh());
     document.head.append(link);
   }

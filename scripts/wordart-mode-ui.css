@@ -52,3 +52,21 @@ input[type=range],input[type=checkbox]{accent-color:var(--blue)}
   .canvasbar,.preview-options{font-size:12px;padding:5px 8px;gap:4px 8px}
 }
 @media(max-height:460px) and (max-width:1050px){.cover-view-tabs button{min-height:36px}.cover-view-tabs{padding:3px 8px}.mobile-nav{padding:3px 8px}}
+/* V2.6.6 creative controls */
+.cover-settings{border:1px solid var(--line);border-radius:9px;margin-bottom:10px;background:var(--panel)}
+.cover-settings>summary,.advanced-controls>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:650;color:var(--text);padding:10px 11px;min-height:38px}
+.cover-settings>summary::-webkit-details-marker,.advanced-controls>summary::-webkit-details-marker{display:none}
+.cover-settings>summary:after,.advanced-controls>summary:after{content:'▾';color:var(--muted)}
+.cover-settings[open]>summary:after,.advanced-controls[open]>summary:after{content:'▴'}
+.cover-settings>.panel{border:0;margin:0;border-radius:0;padding:8px 11px 12px;background:transparent}
+.cover-settings>.panel>.panel-header,.cover-settings>.panel>.panel-title{display:none}
+.cover-panel-body{padding:8px 11px 12px}
+.advanced-controls{border:1px solid var(--line);border-radius:7px;margin:9px 0;padding:0 7px}
+.line-editor-row{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+.line-editor-row>label{font-size:12px;overflow-wrap:anywhere}
+.canvasframe.transparent-preview{background:repeating-conic-gradient(var(--checker1) 0% 25%,var(--checker2) 0% 50%) 0/18px 18px}
+:host([data-settings-hidden=true]) .layout{grid-template-columns:minmax(0,1fr)}
+:host([data-settings-hidden=true]) .sidebar{display:none}
+@media(max-width:1050px),(max-width:1366px) and (pointer:coarse){#hideSettings{display:none}.cover-settings>summary{min-height:44px}}
+
+@media(max-width:1050px),(max-width:1366px) and (pointer:coarse){:host([data-settings-hidden=true][data-cover-view=edit][data-cover-edit=text]) .left,:host([data-settings-hidden=true][data-cover-view=edit][data-cover-edit=image]) .right{display:block}}
