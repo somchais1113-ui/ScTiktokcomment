@@ -1,0 +1,88 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm'),path=require('node:path'),os=require('node:os');
+const {createCanvas,Image,GlobalFonts}=require('@napi-rs/canvas');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const html=read('index.html'),generated=read('wordart-mode.js'),controller=read('wordart-controller.js'),app=read('app.js'),sw=read('sw.js');
+assert(/id="multiMode"[^>]*>Compose<\/button><button[^>]*id="wordArtOpen"/.test(html));
+assert(!html.includes('target="_blank" rel="noopener noreferrer" title="สร้างหน้าปก'));
+assert(!html.includes('id="wordArtMobileOpen"'));
+assert(html.includes('id="wordArtWorkspace" hidden')&&html.includes('wordart-mode.js?v=2650'));
+for(const f of ['wordart-mode.js','wordart-controller.js','wordart-mode-fonts.css','app.js'])assert(sw.includes(f+'?v=2650'));
+assert(sw.includes('sc-comment-v2650'));
+assert(!generated.includes('<iframe')&&!generated.includes('window.history')&&!controller.includes('window.open'));
+assert(app.includes("if(document.body.dataset.studioMode==='wordart')return;if(e.target.matches"));
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wordart-mode-'));
+for(const match of read('wordart-mode-fonts.css').matchAll(/@font-face\{font-family:'([^']+)';font-weight:(\d+);font-display:swap;src:url\(data:font\/ttf;base64,([^)]*)\)/g)){
+ const f=path.join(dir,match[1].replace(/ /g,'-')+'-'+match[2]+'.ttf');fs.writeFileSync(f,Buffer.from(match[3],'base64'));GlobalFonts.registerFromPath(f,match[1]);
+}
+let shadow,downloads=[],frames=[],appModeClicks=0,confirmResult=true;
+class El{
+ constructor(tag='DIV'){this.tagName=tag.toUpperCase();this.type='';this.hidden=false;this.dataset={};this.attributes={};this.value='';this.children=[];this.events={};this.style={setProperty(){}};this.clientWidth=716;this.clientHeight=710;this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),contains:x=>this.classes.has(x),toggle:(x,v)=>(v??!this.classes.has(x))?this.classes.add(x):this.classes.delete(x)}}
+ set innerHTML(v){if(this===shadow)parse(v,shadow.map);else this.fragment=v;}
+ append(...nodes){this.children.push(...nodes);for(const n of nodes)if(n?.fragment)parse(n.fragment,shadow.map)}
+ replaceChildren(){this.children=[]}add(x){this.children.push(x)}
+ addEventListener(n,fn){(this.events[n]??=[]).push(fn)}
+ setAttribute(k,v){this.attributes[k]=v}
+ click(){const ev={target:this,currentTarget:this};for(const fn of this.events.click||[])fn(ev);return this.onclick?.(ev)}
+ dispatch(n){for(const fn of this.events[n]||[])fn({target:this,currentTarget:this});this['on'+n]?.({target:this,currentTarget:this})}
+ matches(){return false}blur(){}remove(){}scrollIntoView(){}
+ attachShadow(){shadow=new El();shadow.map=new Map();shadow.getElementById=id=>shadow.map.get(id)||null;shadow.querySelectorAll=sel=>sel==='[data-cover-action]'?Array.from(shadow.map.values()).filter(el=>el.dataset?.coverAction):[];this.shadowRoot=shadow;return shadow}
+}
+function parse(markup,map){
+ for(const m of markup.matchAll(/<([a-z][\w-]*)\b([^>]*?)>/gi)){
+  const attrs=m[2],id=/\bid="([^"]+)"/.exec(attrs)?.[1],action=/data-cover-action="([^"]+)"/.exec(attrs)?.[1];if(!id&&!action)continue;
+  const el=id==='mainCanvas'?createCanvas(1080,1920):new El(m[1]);
+  if(id!=='mainCanvas'){el.type=/\btype="([^"]+)"/.exec(attrs)?.[1]||'';el.hidden=/\bhidden\b/.test(attrs);if(action)el.dataset.coverAction=action}
+  map.set(id||'action-'+map.size,el);
+ }
+}
+const nodes=new Map();parse(html,nodes);
+const body=new El('body'),head=new El('head'),workspace=new El(),host=nodes.get('wordArtWorkspace');host.hidden=true;
+nodes.get('multiMode').classList.add('active');
+nodes.get('singleMode').onclick=()=>{appModeClicks++;nodes.get('singleMode').classList.add('active')};
+nodes.get('multiMode').onclick=()=>{appModeClicks++;nodes.get('multiMode').classList.add('active')};
+const title='#เทคนิคกราฟิก\nทำไมภาพ [300 DPI] ยังแตก? 😃';
+let selected=Object.freeze({kind:'comment',comment:title,username:'PRIVATE',photo:'PRIVATE'});
+const document={body,head,activeElement:null,getElementById:id=>nodes.get(id),querySelector:()=>workspace,createElement(tag){if(tag==='canvas')return createCanvas(1,1);const el=new El(tag);if(tag==='a')el.click=()=>downloads.push(el.download);return el},fonts:{ready:Promise.resolve(),load:async()=>[]}};
+const window={innerWidth:1440,addEventListener(){}};
+const context={console,window,document,Image,Option:class{constructor(text,value){this.text=text;this.value=value}},Intl,Math,URL,Date,Uint8ClampedArray,requestAnimationFrame:fn=>{frames.push(fn);return frames.length},setTimeout:()=>1,clearTimeout(){},confirm:()=>confirmResult,prompt:()=>null,alert:s=>{throw Error(s)},exportTarget:()=>selected};
+vm.createContext(context);
+// Instrument only the test VM to inspect actual generated engine state, not production code.
+const instrumented=generated.replace('return {importCommentQuestion,refresh(){fitPreview();scheduleRender()}};', 'return {importCommentQuestion,refresh(){fitPreview();scheduleRender()},test:{getState:()=>state,renderClean,render,runAutoLayout,analyzeSubjectGeometry,fixReadability,styles,getDimensions,assetLibrary}};');
+assert.notEqual(instrumented,generated);
+vm.runInContext(instrumented,context);
+let mounted=0,instance;const mount=window.SCWordArtMount;window.SCWordArtMount=(...a)=>{mounted++;return instance=mount(...a)};
+vm.runInContext(controller,context);
+const $=id=>shadow.getElementById(id);
+(async()=>{
+ nodes.get('wordArtOpen').click();assert.equal(mounted,1);assert.equal(host.hidden,false);assert.equal(workspace.inert,true);assert.equal(body.dataset.studioMode,'wordart');
+ assert.equal($('headline').value,title);assert.equal($('fontSelect').children.length,13);assert.equal($('styleSelect').children.length,15);
+ assert.equal(nodes.get('wordArtExport').hidden,false);assert.equal(nodes.get('wordArtReset').hidden,false);
+ assert.equal(nodes.get('multiMode').classList.contains('active'),false);
+ assert(!String($('headline').value).includes('PRIVATE'));
+ $('headline').value='ข้อความปกที่แก้แล้ว';$('headline').dispatch('input');assert.equal(instance.test.getState().headline,'ข้อความปกที่แก้แล้ว');
+ $('mobileImage').click();assert.equal(host.dataset.coverEdit,'image');$('coverPreview').click();assert.equal(host.dataset.coverView,'preview');$('coverEdit').click();assert.equal(host.dataset.coverView,'edit');
+ nodes.get('singleMode').click();assert.equal(host.hidden,true);assert.equal(workspace.inert,false);assert.equal(appModeClicks,1);assert.equal(nodes.get('wordArtExport').hidden,true);
+ nodes.get('wordArtOpen').click();assert.equal(mounted,1);assert.equal($('headline').value,'ข้อความปกที่แก้แล้ว');assert.equal(selected.comment,title);
+ selected=Object.freeze({kind:'comment',comment:'คำถามใหม่'});confirmResult=false;$('importSelected').click();assert.equal($('headline').value,'ข้อความปกที่แก้แล้ว');confirmResult=true;$('importSelected').click();assert.equal($('headline').value,'คำถามใหม่');
+ selected={kind:'comment',comment:'ก'.repeat(499)+'😃'};$('importSelected').click();assert.equal($('headline').value,'ก'.repeat(499));selected=null;$('importSelected').click();assert.equal($('headline').value,'ก'.repeat(499));
+ assert.equal(document.getElementById('headline'),undefined);
+ const s=instance.test.getState();s.headline=title;
+ const subject=new Image();subject.src=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="500"><circle cx="150" cy="85" r="65" fill="#f2b792"/><rect x="45" y="160" width="210" height="340" rx="40" fill="#1a4d85"/></svg>');await subject.decode();s.subjectImg=subject;
+ const geo=instance.test.analyzeSubjectGeometry(...instance.test.getDimensions());assert(geo&&geo.headBox.top<geo.headBox.bottom);
+ for(const r of ['9:16','16:9','4:5','1:1','free']){s.ratio=r;s.customW=640;s.customH=880;const c=instance.test.renderClean(),d=instance.test.getDimensions();assert.equal(c.width,d[0]);assert.equal(c.height,d[1])}
+ s.ratio='free';s.customW=540;s.customH=960;s.autoMood='knowledge';
+ const action=key=>Array.from(shadow.map.values()).find(x=>x.dataset?.coverAction===key);
+ action('runAutoLayout(false)').click();const before=s.lastRecipe;action('runAutoLayout(true)').click();assert.notEqual(before,s.lastRecipe);
+ action("setBackingColor('#dc2626')").click();assert.equal(s.backingColor,'#dc2626');
+ for(const id of Object.keys(instance.test.styles)){s.styleId=id;instance.test.renderClean()}
+ for(const m of ['classic','chrome','plastic','distressed','goldfoil']){s.materialFinish=m;instance.test.renderClean()}
+ for(const b of ['none','torn-paper','masking-tape','dry-brush']){s.backingStyle=b;instance.test.renderClean()}
+ s.vsEnabled=s.censorEnabled=s.magEnabled=true;
+ s.ratio='9:16';s.edgeCheck=s.squint=s.showSafeZone=s.showFaceHud=false;const clean=instance.test.renderClean().toBuffer('image/png');
+ s.edgeCheck=s.squint=s.showSafeZone=s.showFaceHud=true;const qa=instance.test.renderClean().toBuffer('image/png');assert(clean.equals(qa));assert.equal(qa.readUInt32BE(16),1080);assert.equal(qa.readUInt32BE(20),1920);
+ // Shared header export uses the cover engine, including the clean PNG path.
+ await nodes.get('wordArtExport').click();assert(downloads.some(name=>name.startsWith('SCWORK_WordArt_1080x1920')));
+ nodes.get('wordArtReset').click();assert.equal(instance.test.getState().ratio,'9:16');assert.equal($('questionImportStatus').hidden,true);
+ nodes.get('multiMode').click();assert.equal(body.dataset.studioMode,'comment');assert.equal(appModeClicks,2);
+ console.log('PASS single-page mode, one mount, isolated scope, mode/state retention, shared reset/export, mobile Preview/Edit, optional explicit import, 5 ratios, Remix, 15 styles, 5 materials, backing, viral effects, QA-independent PNG');
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.rmSync(dir,{recursive:true,force:true}));

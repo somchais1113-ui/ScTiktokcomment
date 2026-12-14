@@ -1,3 +1,10 @@
+# V2.6.5 — Unified WordArt Mode
+
+- WordArt is now a third mode alongside Single and Compose, with the same header, theme tokens, Reset and Export location. The app does not open a tab, navigate, use an iframe, or put the comment in the URL. Mobile uses the familiar Preview/Edit controls plus text/image tools.
+- The selected question is copied on the first entry only. Subsequent switches retain both workspaces in memory, including the cover text, settings and local image library; use “ใช้คำถามที่เลือกจาก Comment” to intentionally replace the cover headline. The original comment is never edited by WordArt.
+- The complete standalone `wordart.html` remains available for legacy bookmarks. `scripts/build-wordart-mode.py` generates the native scoped DOM module and local fallback font stylesheet from it. `scripts/wordart-mode-ui.css` defines the theme/layout adapter. Regenerate after updating the standalone renderer.
+- Service worker v2650 caches the integrated assets. Run `node tests/wordart-v265.cjs` and `node tests/wordart-v264.cjs`. Native iOS/Safari and physical browser interaction still need manual QA.
+
 # V2.6.4 — WordArt Cover Studio
 
 - Add SCWORK WordArt Studio as an isolated same-origin page (desktop WordArt and mobile WordArt Studio · ปกคลิป). Opens in a new tab to preserve the current unsaved composition; the selected or first comment text is copied as an editable headline, without username, avatar or project data. A URL fragment is cleared after import. Original Comment, Caption, Visual, Shuffle, and motion/export modules remain unchanged.

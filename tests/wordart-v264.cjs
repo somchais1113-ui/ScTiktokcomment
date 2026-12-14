@@ -20,11 +20,11 @@ for(const link of links){
 assert.equal(selected.comment,title);
 selected=null;links[0].events.click({currentTarget:links[0]});assert.equal(links[0].href,'./wordart.html');
 selected={kind:'comment',comment:'ก'.repeat(499)+'😃'};links[1].events.auxclick({currentTarget:links[1]});assert.equal(new URLSearchParams(new URL(links[1].href,'https://example.test/').hash.slice(1)).get('question'),'ก'.repeat(499));
-for(const id of ['wordArtOpen','wordArtMobileOpen'])assert(new RegExp('id="'+id+'"[^>]*target="_blank"[^>]*rel="noopener noreferrer"').test(html));
-assert(html.includes('wordart-launcher.js?v=2640')&&sw.includes('sc-comment-v2640')&&sw.includes("'./wordart.html'")&&sw.includes("'./wordart-launcher.js?v=2640'"));
+// The historical launcher is kept for compatibility only; current in-page wiring is tested by wordart-v265.cjs.
+assert(sw.includes("'./wordart.html'"));
 assert(cover.startsWith('<!doctype html>')&&cover.trimEnd().endsWith('</html>')&&!cover.includes('existing code'));
 assert(cover.includes('window.history.replaceState')&&cover.includes('textContent='));
-console.log('PASS launcher desktop/mobile, source isolation, Unicode, empty fallback, cache, HTML');
+console.log('PASS historical standalone launcher adapter, source isolation, Unicode, empty fallback, legacy HTML');
 const js = cover.split('<script>')[1].split('</script>')[0];
 new vm.Script(js);
 let canvas;
