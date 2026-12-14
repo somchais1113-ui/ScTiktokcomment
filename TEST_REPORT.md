@@ -1,3 +1,10 @@
+# SC Comment Studio V2.6.4 — WordArt integration
+
+- Original V2.6.3 source modules app.js, caption.js, social-caption.js, visual-studio.js, visual-motion.js, visual-prores.js and libraries are byte-identical. Only index launcher/version, PWA cache, documentation, new standalone cover page, launcher and tests changed.
+- PASS: node syntax checks; tests/wordart-v264.cjs (desktop/mobile link wiring and target, no source object mutation, only question text, UTF-8 and emoji, blank fallback, length cap, fragment removal, cache manifest, Canvas rendering for all 5 ratios, 15 styles, 5 materials, 4 backing settings, 3 hooks, face heuristic, Remix, QA modes and full-color 1080×1920 PNG byte equality).
+- Two historical suites full-mp4-v258.cjs and pro-knowledge-v261.cjs fail identically on the unmodified V2.6.3 baseline (old cache-busting strings and old Pro topic key API). Not introduced by V2.6.4.
+- Real browser interaction, physical iPhone/Safari, installed PWA and actual native download/share are not covered by the Node Canvas mock; Chromium executable is unavailable in the local test machine.
+
 # SC Comment Studio V2.1.24 — Library Update
 Base: V2.1.23 full package. Added 100 labels and 50 cropped photo illustration assets; retained 50 original labels and 50 original avatars. Names stored in four groups (50/35/35/30); no demographic matching. Photo pool used only for visibly labeled sample questions. Real-source Shuffle uses illustrated replacement avatars and visible disclosure.
 
