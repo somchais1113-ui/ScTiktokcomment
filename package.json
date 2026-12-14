@@ -1,0 +1,8 @@
+{
+  "name": "sc-comment-studio",
+  "version": "2.6.7",
+  "private": true,
+  "dependencies": {
+    "sharp": "0.34.5"
+  }
+}

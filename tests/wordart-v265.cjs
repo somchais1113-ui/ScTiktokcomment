@@ -5,9 +5,9 @@ const html=read('index.html'),generated=read('wordart-mode.js'),controller=read(
 assert(/id="multiMode"[^>]*>Compose<\/button><button[^>]*id="wordArtOpen"/.test(html));
 assert(!html.includes('target="_blank" rel="noopener noreferrer" title="สร้างหน้าปก'));
 assert(!html.includes('id="wordArtMobileOpen"'));
-assert(html.includes('id="wordArtWorkspace" hidden')&&html.includes('wordart-mode.js?v=2660'));
-for(const f of ['wordart-mode.js','wordart-controller.js','wordart-mode-fonts.css'])assert(sw.includes(f+'?v=2660'));assert(sw.includes('app.js?v=2650'));
-assert(sw.includes('sc-comment-v2660'));
+assert(html.includes('id="wordArtWorkspace" hidden')&&html.includes('wordart-mode.js?v=2670'));
+for(const f of ['wordart-mode.js','wordart-controller.js','wordart-mode-fonts.css'])assert(sw.includes(f+'?v=2670'));assert(sw.includes('app.js?v=2650'));
+assert(sw.includes('sc-comment-v2670'));
 assert(!generated.includes('<iframe')&&!generated.includes('window.history')&&!controller.includes('window.open'));
 assert(app.includes("if(document.body.dataset.studioMode==='wordart')return;if(e.target.matches"));
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wordart-mode-'));
@@ -44,11 +44,11 @@ const title='#เทคนิคกราฟิก\nทำไมภาพ [300 D
 let selected=Object.freeze({kind:'comment',comment:title,username:'PRIVATE',photo:'PRIVATE'});
 const document={body,head,activeElement:null,getElementById:id=>nodes.get(id),querySelector:()=>workspace,createElement(tag){if(tag==='canvas')return createCanvas(1,1);const el=new El(tag);if(tag==='a')el.click=()=>downloads.push(el.download);return el},fonts:{ready:Promise.resolve(),load:async()=>[]}};
 const window={innerWidth:1440,addEventListener(){}};
-class TestImage extends Image{set src(v){super.src=typeof v==='string'&&v.startsWith('./')?fs.readFileSync(path.join(__dirname,'..',v)):v}get src(){return super.src}}
-const context={console,window,document,Image:TestImage,Option:class{constructor(text,value){this.text=text;this.value=value}},Intl,Math,URL,Date,Uint8ClampedArray,requestAnimationFrame:fn=>{frames.push(fn);return frames.length},setTimeout:()=>1,clearTimeout(){},confirm:()=>confirmResult,prompt:()=>null,alert:s=>{throw Error(s)},exportTarget:()=>selected};
+class TestImage extends Image{set src(v){super.src=typeof v==='string'&&v.startsWith('./')?fs.readFileSync(path.join(__dirname,'..',decodeURIComponent(v))):v}get src(){return super.src}}
+const context={console,window,document,fetch:async()=>({ok:true,json:async()=>JSON.parse(read("assets/manifest.json"))}),Image:TestImage,Option:class{constructor(text,value){this.text=text;this.value=value}},Intl,Math,URL,Date,Uint8ClampedArray,requestAnimationFrame:fn=>{frames.push(fn);return frames.length},setTimeout:()=>1,clearTimeout(){},confirm:()=>confirmResult,prompt:()=>null,alert:s=>{throw Error(s)},exportTarget:()=>selected};
 vm.createContext(context);
 // Instrument only the test VM to inspect actual generated engine state, not production code.
-const instrumented=generated.replace('return {importCommentQuestion,refresh(){fitPreview();scheduleRender()}};', 'return {importCommentQuestion,refresh(){fitPreview();scheduleRender()},test:{getState:()=>state,renderClean,render,runAutoLayout,analyzeSubjectGeometry,fixReadability,styles,getDimensions,assetLibrary,bgPresets,creativeProfiles,textureKinds,extraOverlays,logoRect,calculateLayout,changeLogo,showToast}};');
+const instrumented=generated.replace('return {importCommentQuestion,refresh(){fitPreview();scheduleRender()}};', 'return {importCommentQuestion,refresh(){fitPreview();scheduleRender()},test:{getState:()=>state,renderClean,render,runAutoLayout,analyzeSubjectGeometry,fixReadability,styles,getDimensions,assetLibrary,bgPresets,creativeProfiles,textureKinds,extraOverlays,logoRect,calculateLayout,changeLogo,showToast,tonePresets,applyTone,selectAssetItem,ensureSubjectReady,renderAssetGrid}};');
 assert.notEqual(instrumented,generated);
 vm.runInContext(instrumented,context);
 let mounted=0,instance;const mount=window.SCWordArtMount;window.SCWordArtMount=(...a)=>{mounted++;return instance=mount(...a)};
@@ -57,6 +57,23 @@ const $=id=>shadow.getElementById(id);
 (async()=>{
  nodes.get('wordArtOpen').click();assert.equal(mounted,1);assert.equal(host.hidden,false);assert.equal(workspace.inert,true);assert.equal(body.dataset.studioMode,'wordart');
  assert.equal($('headline').value,title);assert.equal($('fontSelect').children.length,13);assert.equal($('styleSelect').children.length,30);
+ assert.equal(instance.test.getState().bgPreset,'transparent');
+ assert(!/<details\b[^>]*\sopen[\s>]/.test(JSON.parse(generated.split('root.innerHTML=')[1].split(';\n')[0])));
+ const markup=JSON.parse(generated.split('root.innerHTML=')[1].split(';\n')[0]);
+ assert(markup.indexOf('Subject Library')<markup.indexOf('<summary>ฉากหลัง'));
+ assert(markup.includes('สุ่มปก')&&!markup.includes('สุ่มสไตล์ใหม่'));
+ assert.equal($('toneSwatches').children.length,13);assert.equal(instance.test.tonePresets.length,12);
+ const ts=instance.test.getState();const style=ts.styleId;for(let i=0;i<12;i++){instance.test.applyTone(i);assert.equal(ts.bgPreset,'transparent');assert.equal(ts.styleId,style);assert.equal(ts.toneId,i);assert(ts.useCustomPalette)}
+ $('toneIntensity').value=0;$('toneIntensity').dispatch('input');assert.equal(ts.useCustomPalette,false);
+ instance.test.applyTone(-1);assert.equal(ts.toneId,-1);assert.equal(ts.bgPreset,'transparent');
+ // Allow the manifest promise to resolve, inspect all user-uploaded images without eager full decode.
+ await new Promise(setImmediate);
+ assert.equal(instance.test.assetLibrary.folders.length,1);const folder=instance.test.assetLibrary.folders[0];assert.equal(folder.name,'Somchai');assert.equal(folder.items.length,36);
+ assert(folder.items.every(i=>i.permanent&&i.thumb.includes('wordart-thumbs/')&&i.src.includes('/somchai/')));
+ assert.equal($('assetGrid').children.length,36);
+ const grid=$('assetGrid').children.slice();assert(grid.every(b=>b.children[0].loading==='lazy'&&b.children[0].decoding==='async'));
+ await instance.test.selectAssetItem(folder.items[0]);await instance.test.ensureSubjectReady();assert(instance.test.getState().subjectImg.naturalWidth>320);assert.equal($('assetGrid').children[0],grid[0]);
+ $('clearSubject').click();assert.equal(instance.test.getState().subjectImg,null);
  assert.equal(nodes.get('wordArtExport').hidden,false);assert.equal(nodes.get('wordArtReset').hidden,false);
  assert.equal(nodes.get('multiMode').classList.contains('active'),false);
  assert(!String($('headline').value).includes('PRIVATE'));
@@ -98,7 +115,7 @@ const $=id=>shadow.getElementById(id);
  s.edgeCheck=s.squint=s.showSafeZone=s.showFaceHud=true;const qa=instance.test.renderClean().toBuffer('image/png');assert(clean.equals(qa));assert.equal(qa.readUInt32BE(16),1080);assert.equal(qa.readUInt32BE(20),1920);
  // Shared header export uses the cover engine, including the clean PNG path.
  await nodes.get('wordArtExport').click();assert(downloads.some(name=>name.startsWith('SCWORK_WordArt_1080x1920')));
- nodes.get('wordArtReset').click();assert.equal(instance.test.getState().ratio,'9:16');assert.equal($('questionImportStatus').hidden,true);
+ nodes.get('wordArtReset').click();assert.equal(instance.test.getState().ratio,'9:16');assert.equal(instance.test.getState().bgPreset,'transparent');assert.equal(instance.test.getState().toneId,-1);assert.equal($('questionImportStatus').hidden,true);
  nodes.get('multiMode').click();assert.equal(body.dataset.studioMode,'comment');assert.equal(appModeClicks,2);
  console.log('PASS single-page mode, one mount, isolated scope, mode/state retention, shared reset/export, mobile Preview/Edit, optional explicit import, 5 ratios, Remix, 30 styles, 5 materials, backing, viral effects, QA-independent PNG');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.rmSync(dir,{recursive:true,force:true}));

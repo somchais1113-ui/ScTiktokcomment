@@ -42,3 +42,53 @@ def upgrade_markup(markup):
     markup=markup.replace('<input type="file" id="subjectFiles" accept="image/*" multiple hidden>','<input type="file" id="subjectFiles" accept="image/*" multiple hidden><button type="button" class="btn full" id="addSubjectFolder">นำเข้าโฟลเดอร์ภาพคน</button><input type="file" id="subjectFolderFiles" accept="image/*" webkitdirectory multiple hidden><p class="hint">คลังถาวร: assets/subjects/somchai/ หรือ presenters/</p>')
     markup=markup.replace('<div class="canvasframe" id="canvasFrame">','<div class="canvasframe" id="canvasFrame">')
     return markup
+
+def quick_workflow(markup):
+    # Only the text entry and primary actions remain exposed; every settings accordion starts closed.
+    def take_details(s,label):
+        for m in re.finditer(r'<details\b[^>]*>\s*<summary>(.*?)</summary>',s,re.S):
+            if m[1]!=label: continue
+            start=m.start(); depth=0
+            for t in re.finditer(r'<(/?)details\b[^>]*>',s[start:],re.S):
+                depth+=-1 if t[1] else 1
+                if depth==0:
+                    end=start+t.end()
+                    return s[:start]+s[end:],s[start:end]
+        raise ValueError(label)
+    markup=re.sub(r'(<details\b[^>]*?)\s+open(?=[\s>])',r'\1',markup)
+    markup,logo=take_details(markup,'Logo System')
+    markup,headline=take_details(markup,'ข้อความหน้าปก')
+    headline=re.sub(r'^<details[^>]*><summary>.*?</summary>','',headline,flags=re.S)
+    headline=headline.removesuffix('</details>').replace('<section class="panel">','<section class="panel quick-headline">',1).replace('สุ่มสไตล์ใหม่','สุ่มปก').replace('จัดหน้าปกอัตโนมัติ','จัดปกอัตโนมัติ')
+    # Face-aware/mood controls remain available on demand, rather than occupying the first screen.
+    a=headline.index('<div class="form-group" style="margin-bottom:8px;">')
+    b=headline.index('<div class="btn-row" style="margin-bottom:6px;">',a)
+    advanced=headline[a:b]
+    headline=headline[:a]+headline[b:]
+    a=headline.index('<div id="faceStatusBanner"')
+    headline=headline[:a]+'<details class="advanced-controls"><summary>จัดวาง / หลบใบหน้า</summary>'+advanced+headline[a:]
+    headline=headline.replace('</section>','</details></section>',1)
+    markup,style=take_details(markup,'WordArt &amp; Typography')
+    style=style.replace('<summary>WordArt &amp; Typography</summary>','<summary>ปรับสไตล์ WordArt</summary>')
+    markup,reference=take_details(markup,'Reference Style Cloner')
+    reference=re.sub(r'^<details[^>]*><summary>.*?</summary>','',reference,flags=re.S).removesuffix('</details>')
+    filters='<details id="tonePanel" class="cover-settings"><summary>โทนสี / Color Filters</summary><div class="cover-panel-body"><div id="toneSwatches" class="tone-swatches" role="group" aria-label="โทนสีสำเร็จรูป"></div><div class="tone-info"><span id="toneName">สีเดิม</span><label for="toneIntensity">ความเข้ม <span id="toneAmount">100%</span></label></div><input type="range" id="toneIntensity" min="0" max="100" value="100" disabled><details class="advanced-controls"><summary>ใช้โทนจากภาพอ้างอิง</summary>'+reference+'</details></div></details>'
+    left='<aside class="sidebar left" id="textPanel">'
+    markup=markup.replace(left,left+headline+style+filters+logo,1)
+    markup,subject=take_details(markup,'Subject Library')
+    subject=subject.replace('<summary>Subject Library</summary>','<summary>Subject Library <span id="subjectCount" class="subject-count">Somchai</span></summary>',1)
+    subject=subject.replace('<div class="btn-row"><button class="btn" id="addFolder">+ โฟลเดอร์</button><button class="btn" id="removeFolder">ลบโฟลเดอร์</button></div>','<div hidden><button class="btn" id="addFolder">+ โฟลเดอร์</button><button class="btn" id="removeFolder">ลบโฟลเดอร์</button><div id="folderTabs" class="folderbar"></div></div>')
+    subject=subject.replace('<div id="folderTabs" class="folderbar"></div><div id="assetGrid"', '<div id="assetGrid"',1)
+    subject=subject.replace('<div id="assetGrid" class="assetgrid"></div>','<div id="assetGrid" class="assetgrid" aria-label="ภาพ Somchai"></div><p id="subjectLoadStatus" class="hint" role="status" hidden></p>')
+    subject=subject.replace('นำเข้าโฟลเดอร์ภาพคน','เพิ่มทั้งโฟลเดอร์')
+    subject=subject.replace('คลังถาวร: assets/subjects/somchai/ หรือ presenters/','คลังถาวร: assets/subjects/somchai/')
+    subject=subject.replace('<div id="subjectSliders"></div>','<div id="subjectSliders"></div><details class="advanced-controls"><summary>ปรับภาพคนเพิ่มเติม</summary><div id="subjectAdvancedSliders"></div>')
+    subject=subject.replace('</section>','</details></section>',1)
+    right='<aside class="sidebar right" id="imagePanel">'
+    markup=markup.replace(right,right+subject,1)
+    markup,quality=take_details(markup,'Quality check')
+    # Score is always visible, even on mobile in Edit mode. All QA controls remain in the popover.
+    qa='<div class="quick-topbar"><details id="qualityPanel" class="quick-quality"><summary>Quality Check <span class="quick-score" id="scoreValue">—</span><span class="quick-score-max">/100</span></summary><div class="quality-pop"><p class="hint" id="scoreHint">คะแนนประมาณการความเด่นของข้อความ</p><button class="btn full" id="fixReadability">แก้ความเด่นอัตโนมัติ</button><p class="hint">Safe Zone, Face HUD, Edge QA และ Squint เป็น Preview เท่านั้น ไม่ติดไฟล์ PNG</p></div></details></div>'
+    markup=markup.replace('<div class="layout">',qa+'<div class="layout">',1)
+    markup=markup.replace('ข้อความ / สไตล์','ข้อความ / สไตล์').replace('ภาพ / ลูกเล่น','เพิ่มคน / ฉากหลัง')
+    return markup
