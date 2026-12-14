@@ -26,3 +26,10 @@ Physical iPhone/Safari, live Vercel deployment, and offline PWA update after dep
 - PASS Node canvas suite: 30 styles, 15 distinct creative PNG hashes, mixed line font and scale, 5 aspect ratios, existing material/backing/hook rendering, logo geometry and pixels, true transparent PNG alpha, exact custom solid color, each texture/overlay renderer, Hide Settings, mode retention, QA-independent PNG.
 - PASS legacy standalone V2.6.4 rendering suite, generated JavaScript syntax, diff check, static asset manifest builder.
 - Real browser/mobile Safari visual interaction remains manual verification: environment Chromium executable is missing. Fonts downloaded online depend on network availability; Thai embedded fallbacks remain.
+
+## V2.6.7 Quick Workflow
+- PASS native WordArt regression (Node VM + Canvas): default/reset transparent, all menu accordions initially closed, compact 12-tone palette plus restore/original, intensity at 0%, transparency/selected WordArt preserved, Somchai-only library with 36 real assets, lazy preview metadata, full original selected before export, no grid rebuilding on selection, 30 styles, 5 ratios, quality score and clean PNG export.
+- PASS standalone legacy regression; syntax and git diff check.
+- Asset builder: 36 original transparent PNGs (~302 MiB) retained unchanged; 36 RGBA WebP thumbnails <=320 px, 480 KiB total. Original files load only on selection, in-memory cache limited to 3 decoded source images; cached immutable thumbnails use cache-first service-worker policy.
+- Color dots apply a palette to editable typography, badge, color/texture/overlay controls (not a destructive filter on personal photos). Reference upload remains available.
+- Real browser layout and device-specific performance still require physical/interactive verification; the local Chromium launcher lacks the executable.

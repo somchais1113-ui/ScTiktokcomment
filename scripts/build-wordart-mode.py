@@ -26,11 +26,12 @@ markup=markup.replace('<div id="toast"', '<nav class="cover-view-tabs" aria-labe
 # Inline events cannot share the global scope with app.js. Keep action names as data.
 spec=spec_from_file_location("upgrade_markup",root/"scripts/wordart-upgrade-markup.py")
 upgrade=module_from_spec(spec);spec.loader.exec_module(upgrade)
-markup=upgrade.upgrade_markup(markup)
+markup=upgrade.quick_workflow(upgrade.upgrade_markup(markup))
 markup=re.sub(r'onclick="([^"]+)"',r'data-cover-action="\1"',markup)
 engine=source.split('<script>',1)[1].split('</script>',1)[0]
 engine=engine.replace("const $=id=>document.getElementById(id);","const $=id=>id==='exportBtn'?exportButton:id==='resetBtn'?resetButton:root.getElementById(id);")
 engine=engine.replace('const fontSpec=', 'let fontSpec=')
+engine=engine.replace('const canvas=renderClean();const blob=', 'await ensureSubjectReady();const canvas=renderClean();const blob=')
 engine=engine.replace('document.getElementById(', '$(').replace('document.querySelectorAll(', 'root.querySelectorAll(')
 # Do not navigate or use URL fragments; the text is passed by the controller.
 start=engine.index('function importCommentQuestion(){')
@@ -44,16 +45,18 @@ engine=engine[:start]+'''function importCommentQuestion(raw){
 }
 '''+engine[end:]
 engine=engine.replace('function init(){importCommentQuestion();','function init(){')
+engine=engine.replace('initSampleAssets();scheduleRender();','initSomchaiLibrary();scheduleRender();')
 engine=engine.replace('function fitPreview(){const [w,h]=getDimensions();const box=$(\'stage\');','function fitPreview(){const [w,h]=getDimensions();const box=$(\'stage\');if(!box.clientWidth||!box.clientHeight)return;')
 engine=engine.replace('Math.max(100,box.clientWidth-pad)','Math.max(1,box.clientWidth-pad)').replace('Math.max(180,box.clientHeight-pad)','Math.max(1,box.clientHeight-pad)').replace('Math.max(90,w*fit)','Math.max(1,w*fit)')
 engine=engine.replace('function scheduleRender(){if(renderPending)return;', 'function scheduleRender(){if(host.hidden||renderPending)return;').replace('renderPending=false;try{render()}','renderPending=false;if(host.hidden)return;try{render()}')
 # The reset handler should clear the import badge as the headline goes back to defaults.
 engine=engine.replace("state=defaults();state.subjectImg=img;syncAllControlsFromState();", "state=defaults();state.subjectImg=img;$('questionImportStatus').hidden=true;syncAllControlsFromState();")
 assert engine.rstrip().endswith('init();')
-engine=engine.rstrip()[:-len('init();')]+(root/'scripts/wordart-upgrade-engine.js').read_text()+'\ninit();\n'
+engine=engine.rstrip()[:-len('init();')]+(root/'scripts/wordart-upgrade-engine.js').read_text()+'\n'+(root/'scripts/wordart-quick-engine.js').read_text()+'\ninit();\n'
 engine=engine.rstrip()[:-len('init();')]+'''
 init();
 initCreativeUpgrade();
+initQuickWorkflow();
 const actions={
   'applyFaceAwarePlacementOnly()':applyFaceAwarePlacementOnly,
   'runAutoLayout(false)':()=>runAutoLayout(false),
