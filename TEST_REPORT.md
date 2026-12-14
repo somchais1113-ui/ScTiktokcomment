@@ -1,3 +1,9 @@
+# SC Comment Studio V2.6.5 — Native WordArt mode
+
+- PASS: one same-document mount, Single/Compose/WordArt switch, retained editable cover state and original comment, isolated DOM IDs, initial text import plus explicit replacement, Unicode cap, shared header export/reset, mobile Preview/Edit text/image navigation, 13 fonts/15 styles, 5 ratios, face heuristic, Remix, materials/backings, viral effects and QA-independent full-resolution PNG. Tested with Node VM DOM adapter and @napi-rs/canvas (not a real browser).
+- PASS: standalone rendering suite, node syntax, unique index IDs, source-generated assets, git diff check. Standalone WordArt source and Caption/Visual/Shuffling modules unchanged; app.js changes are three mode guards to stop hidden Comment canvas rendering/keyboard shortcuts.
+- Browser Chromium binary is missing in local environment. Real browser layout, iPhone/Safari, actual native share/download and installed PWA update remain unverified.
+
 # SC Comment Studio V2.6.4 — WordArt integration
 
 - Original V2.6.3 source modules app.js, caption.js, social-caption.js, visual-studio.js, visual-motion.js, visual-prores.js and libraries are byte-identical. Only index launcher/version, PWA cache, documentation, new standalone cover page, launcher and tests changed.
